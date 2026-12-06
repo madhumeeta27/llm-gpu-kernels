@@ -1,0 +1,24 @@
+{
+  "name": "api-model",
+  "model": {
+    "backend": "openai",
+    "base_url": "https://api.openai.com/v1",
+    "model": "PUT-MODEL-NAME-HERE",
+    "api_key_env": "OPENAI_API_KEY",
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_tokens": 4096,
+    "concurrency": 4
+  },
+  "eval_gpu": 0,
+  "kernels": ["triad", "dot", "stencil2d", "spmv", "gemm", "nbody"],
+  "backends": ["cuda", "acc", "numba"],
+  "styles": ["plain", "hint", "feedback"],
+  "samples": 5,
+  "feedback_rounds": 3,
+  "eval_sizes": ["medium"],
+  "reps": 10,
+  "warmup": 2,
+  "run_timeout": 120,
+  "profile": true
+}

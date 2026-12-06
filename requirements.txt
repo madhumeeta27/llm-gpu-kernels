@@ -1,0 +1,8 @@
+numpy>=1.24,<2.3
+pandas>=2.0
+matplotlib>=3.7
+tabulate>=0.9
+numba>=0.60
+numba-cuda[cu12]>=0.20
+# Only for running an open model on your own GPU (Kaggle/Colab):
+# vllm

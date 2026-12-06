@@ -1,0 +1,14 @@
+{
+  "name": "mock-test",
+  "model": {"backend": "mock"},
+  "kernels": ["triad", "dot", "stencil2d", "spmv", "gemm", "nbody"],
+  "backends": ["acc", "numba"],
+  "styles": ["plain", "hint", "feedback"],
+  "samples": 2,
+  "feedback_rounds": 1,
+  "eval_sizes": ["test"],
+  "reps": 2,
+  "warmup": 1,
+  "run_timeout": 600,
+  "profile": false
+}

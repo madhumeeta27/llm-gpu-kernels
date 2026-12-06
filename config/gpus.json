@@ -1,0 +1,14 @@
+{
+  "note": "Approximate spec-sheet peaks (memory bandwidth in GB/s, FP32 in TFLOP/s at boost clock). Laptop GPUs vary with the power limit set by the maker, so measure your own and add a line. The first entry whose 'match' words all appear in the nvidia-smi name wins, so put more specific entries first.",
+  "gpus": [
+    {"match": ["T4"], "bw_gbs": 320, "fp32_tflops": 8.1},
+    {"match": ["P100"], "bw_gbs": 732, "fp32_tflops": 9.3},
+    {"match": ["V100"], "bw_gbs": 900, "fp32_tflops": 15.7},
+    {"match": ["A100"], "bw_gbs": 1555, "fp32_tflops": 19.5},
+    {"match": ["L4"], "bw_gbs": 300, "fp32_tflops": 30.3},
+    {"match": ["3050", "Laptop"], "bw_gbs": 192, "fp32_tflops": 5.5},
+    {"match": ["4050", "Laptop"], "bw_gbs": 192, "fp32_tflops": 9.0},
+    {"match": ["4060", "Laptop"], "bw_gbs": 256, "fp32_tflops": 11.6},
+    {"match": ["GTX 1650"], "bw_gbs": 128, "fp32_tflops": 3.0}
+  ]
+}
