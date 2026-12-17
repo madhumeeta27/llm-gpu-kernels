@@ -1,0 +1,64 @@
+% 2-page draft for the HiPC Student Research Symposium (IEEE conference format,
+% 2 pages including references). Upload this folder to Overleaf to compile.
+% Every \X{...} is a number or claim to fill in from results/analysis/.
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage{graphicx,booktabs,xcolor,url}
+\newcommand{\X}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+\title{How Fast Is AI-Written GPU Code? Correctness, Speed and Profiler Feedback for LLM-Ported Kernels on Low-Cost GPUs}
+\author{\IEEEauthorblockN{\X{Student name}*\,(\X{B.Tech/M.Tech}), \X{Co-author}, \X{Advisor}}
+\IEEEauthorblockA{\X{Department, College, City, India}\\ \X{email}}}
+\maketitle
+
+\begin{abstract}
+Code LLMs are increasingly used to port serial code to GPUs, but benchmarks judge mainly whether the result compiles and passes tests.
+We measure how fast LLM-ported kernels run.
+Using six kernels that stress bandwidth, reductions, data reuse, irregular access and compute, we ask \X{model(s)} to port serial C to CUDA, OpenACC and Numba, and time every correct version against hand-written expert code on an NVIDIA \X{T4} GPU.
+\X{N}\% of versions are correct, but correct versions run at a median \X{0.xx}$\times$ the expert's speed, mostly because of \X{uncoalesced access and missing data reuse}.
+Feeding the model three rounds of profiler metrics raises correctness to \X{N}\% and median speed to \X{0.xx}$\times$.
+Code, prompts and results are public.
+\end{abstract}
+
+\section{Introduction and Related Work}
+Benchmarks such as ParEval~\cite{pareval} and ParEval-Repo~\cite{parevalrepo} show that LLMs often fail to produce working parallel code, and measure success by build and test pass rates.
+Studies of GPU programming models compare hand-written code on large systems~\cite{ics25}.
+Neither tells a developer whether an LLM's \emph{correct} GPU code is fast.
+We contribute: (1) a harness that builds, checks and times LLM-generated CUDA, OpenACC and Numba code under one interface; (2) a measurement of speed relative to expert code on a free cloud GPU, explained with Nsight Compute metrics; (3) an evaluation of a profiler-feedback loop.
+
+\section{Method}
+\textbf{Kernels.} STREAM triad, dot product, 5-point stencil, CSR SpMV with uneven rows, dense GEMM, and all-pairs n-body (Table~\ref{tab:kernels}).
+\textbf{Prompts.} \emph{Plain}: the serial C code, the required signature and rules. \emph{Hint}: plus generic GPU performance advice. \emph{Feedback}: the plain conversation continued for 3 rounds with the compiler error, the size of the numerical error, or the measured time, share of peak bandwidth and FLOP/s, and profiler metrics (DRAM throughput, occupancy, load coalescing, active threads per warp). The expert's time is never shown.
+\textbf{Models.} \X{Qwen2.5-Coder-7B-Instruct (AWQ, vLLM)}, \X{one commercial model}; temperature 0.7, 5 samples per task.
+\textbf{Measurement.} Data are resident on the GPU; each version is warmed up twice, then timed 10 times; we report the median. Correctness is checked against the serial reference within a per-kernel tolerance. Speed ratio = expert time / LLM time. Hardware: \X{Tesla T4, driver, CUDA, NVHPC versions}.
+
+\begin{table}[t]\centering\caption{Kernels, problem size (medium) and expert performance on \X{T4}.}\label{tab:kernels}
+\begin{tabular}{@{}llrr@{}}\toprule
+Kernel & Stresses & Expert CUDA (ms) & \% of roof\\\midrule
+triad & bandwidth & \X{} & \X{}\\
+dot & reduction & \X{} & \X{}\\
+stencil2d & data reuse & \X{} & \X{}\\
+spmv & irregular access & \X{} & \X{}\\
+gemm & compute & \X{} & \X{}\\
+nbody & compute + math & \X{} & \X{}\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Results}
+\textbf{Correctness.} Fig.~\ref{fig:correct}: pass@1~\cite{passk} is \X{} for CUDA, \X{} for OpenACC and \X{} for Numba with plain prompts. \X{Which kernel fails most and why.}
+\textbf{Speed.} Fig.~\ref{fig:speed}: \X{describe the spread: memory-bound kernels near expert, reuse-heavy kernels far below}. \X{N}\% of correct versions reach 80\% of expert speed.
+\textbf{Why slow.} Of \X{N} slow versions, \X{N}\% have load efficiency below 50\% (uncoalesced), \X{N}\% skip shared memory where the expert uses it, \X{N}\% use atomics for the dot reduction.
+\textbf{Feedback.} Three rounds raise correctness from \X{} to \X{} and median speed from \X{} to \X{}; hints alone change \X{little}.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_correctness.png}
+\caption{pass@1 by backend and prompt style.}\label{fig:correct}\end{figure}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_speed.png}
+\caption{Speed of each correct LLM version relative to expert code (log scale; bar = median).}\label{fig:speed}\end{figure}
+
+\section{Conclusion}
+\X{One-sentence answer to the research question.} Profiler feedback is a cheap way to \X{...}. Future work: more GPUs, larger models, kernels from real applications.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
