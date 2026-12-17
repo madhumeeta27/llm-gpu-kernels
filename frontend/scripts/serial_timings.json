@@ -1,0 +1,13 @@
+{
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 -O2",
+ "note": "Serial ref.c, one thread, median of 3-5 runs, medium size",
+ "ms": {
+  "triad": 14.84,
+  "dot": 14.47,
+  "stencil2d": 16.8,
+  "spmv": 47.05,
+  "gemm": 634.55,
+  "nbody": 620.9
+ }
+}
