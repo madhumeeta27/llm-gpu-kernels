@@ -1,0 +1,28 @@
+{
+  "name": "t4-qwen7b-3s",
+  "model": {
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ",
+    "quantization": "awq",
+    "dtype": "half",
+    "tensor_parallel_size": 1,
+    "gpu_memory_utilization": 0.85,
+    "max_model_len": 8192,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_tokens": 3072,
+    "seed": 0
+  },
+  "llm_gpu": 1,
+  "eval_gpu": 0,
+  "kernels": ["triad", "dot", "stencil2d", "spmv", "gemm", "nbody"],
+  "backends": ["cuda", "numba"],
+  "styles": ["plain", "hint", "feedback"],
+  "samples": 3,
+  "feedback_rounds": 2,
+  "eval_sizes": ["medium"],
+  "reps": 10,
+  "warmup": 2,
+  "run_timeout": 120,
+  "profile": true
+}
