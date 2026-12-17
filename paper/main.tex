@@ -56,7 +56,7 @@ Every candidate is compared with hand-written expert code and with the roofline 
 This paper reports the expert baselines measured on an NVIDIA Tesla T4, the free GPU offered by Kaggle.
 Memory-bound expert kernels reach up to 82\% of the T4's peak memory bandwidth, the vendor cuBLAS GEMM runs in 3.8\,ms against 7.1--8.8\,ms for a tiled hand-written CUDA kernel and 30\,ms for OpenACC, and a simple OpenACC stencil beats a shared-memory CUDA stencil by 22--33\%.
 Timings of compute-bound CUDA kernels varied by up to 21\% between two runs in one session, which sets the noise floor any comparison of AI-written code must exceed.
-A first small run with Qwen2.5-Coder-7B (one sample per task) produced correct CUDA for five of six kernels, two of which ran faster than our expert code, while one round of profiler feedback lowered correctness and no Numba version was correct; we present these as preliminary and describe the full evaluation still to be run.
+A first small run with Qwen2.5-Coder-7B (one sample per task) produced correct CUDA for five of six kernels; one beat our expert stencil by 1.58$\times$, while a correct GEMM was 4000$\times$ slower because it repeated all its work $n$ times, and one round of performance feedback lowered correctness from five to one of six. Numba results were blocked mostly by an environment conflict. We present these as preliminary and describe the full evaluation still to be run.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -193,7 +193,7 @@ We use spec-sheet peaks of 320\,GB/s and 8.1\,TFLOP/s FP32 at boost clock, givin
 
 \textbf{Expert runs.} All six kernels at three sizes (small, medium, large), CUDA, OpenACC and Numba, plus cuBLAS for GEMM (\texttt{run1}).
 A second timing of the large size in the same session (\texttt{run2}) measures run-to-run variation.
-All results are in the repository under \texttt{results/kaggle\_t4\_2026-12-17/}.
+All results are in the repository under \texttt{results/kaggle\_t4\_2026-12-17/} and, for the pilot of Section~\ref{sec:prelim}, \texttt{results/quick\_qwen7b\_2026-12-17/}.
 
 \textbf{Planned LLM runs.} Qwen2.5-Coder-7B-Instruct~\cite{qwen25coder}, AWQ 4-bit quantised~\cite{awq}, served by vLLM~\cite{vllm} on the second T4 while candidates are timed on the first.
 Sampling uses temperature 0.7, top-$p$ 0.95, at most 3072 output tokens and five samples per task.
@@ -206,8 +206,8 @@ A larger commercial model will be added through an OpenAI-compatible endpoint.
 Table~\ref{tab:results} gives the median time of every expert version at the large size in both runs, and Fig.~\ref{fig:roof} shows the share of the roofline bound reached.
 All builds and all correctness checks passed for CUDA, OpenACC and cuBLAS.
 Numba passed for triad and dot.
-For the other four kernels the Numba versions did not launch: recent \texttt{numba-cuda} releases reject grid dimensions given as NumPy integers.
-The launch code has been fixed, and those four Numba results are \emph{pending a re-run}.
+For the other four kernels the Numba versions did not launch in this session: recent \texttt{numba-cuda} releases reject grid dimensions given as NumPy integers.
+After we fixed the launch code, all six Numba versions ran correctly at the medium size in a second session (stencil 2.06\,ms, SpMV 2.85\,ms, GEMM 3.67\,ms, $n$-body 2.63\,ms, versus 0.90, 2.49, 1.14 and 2.17\,ms for CUDA), and their large-size runs are \emph{pending}.
 
 \begin{table}[t]
 \centering
@@ -239,7 +239,7 @@ Kernel & Version & run1 & run2 & \% roof \\
 \multirow{2}{*}{nbody} & CUDA    & 9.798 & 7.701 & 27.1 \\
                        & OpenACC & 13.412 & 13.769 & 19.8 \\
 \bottomrule
-\multicolumn{5}{@{}p{0.95\columnwidth}@{}}{\footnotesize Numba stencil2d, spmv, gemm and nbody: pending re-run after a launch-configuration fix. $^{\dagger}$The SpMV byte count reads each $x$ entry once, so true traffic, and the true share of the bound, are higher.}
+\multicolumn{5}{@{}p{0.95\columnwidth}@{}}{\footnotesize Numba stencil2d, spmv, gemm and nbody: large size pending (medium size in Section~V text). $^{\dagger}$The SpMV byte count reads each $x$ entry once, so true traffic, and the true share of the bound, are higher.}
 \end{tabular}
 \end{table}
 
@@ -265,7 +265,7 @@ Kernel & Version & run1 & run2 & \% roof \\
 \legend{CUDA, OpenACC, Numba, cuBLAS}
 \end{axis}
 \end{tikzpicture}
-\caption{Share of the roofline bound reached by the expert versions on a Tesla T4 (large size, run1). Missing Numba bars for the last four kernels are runs pending a fix, not zeros.}
+\caption{Share of the roofline bound reached by the expert versions on a Tesla T4 (large size, run1). Missing Numba bars for the last four kernels are large-size runs still pending, not zeros.}
 \label{fig:roof}
 \end{figure}
 
@@ -332,47 +332,59 @@ Whatever the cause, it sets a noise floor: a speed ratio between 0.8 and 1.2 fro
 
 %=====================================================================
 \section{Preliminary Results with Qwen2.5-Coder-7B}\label{sec:prelim}
-As a pilot we ran a reduced version of the protocol on the same Kaggle machine: Qwen2.5-Coder-7B-Instruct (AWQ) on one T4 and candidates timed on the other, all six kernels, CUDA and Numba, the plain and feedback styles, \emph{one} sample per task and \emph{one} feedback round, at the medium size.
-Each percentage therefore rests on six versions, and the results show which effects are worth measuring properly, not their size.
-Table~\ref{tab:prelim} summarises them.
+As a pilot we ran a reduced version of the protocol in a second Kaggle session: Qwen2.5-Coder-7B-Instruct (AWQ) served by vLLM on one T4 and candidates timed on the other, all six kernels, CUDA and Numba, the plain and feedback styles, \emph{one} sample per task and \emph{one} feedback round, at the medium size.
+The expert versions were re-timed at the medium size in the same session, and these times are the denominators of the speed ratios.
+Each percentage rests on six versions, so the pilot shows which effects are worth measuring properly, not their size.
+Table~\ref{tab:prelim} gives the outcome of every version, and we read every failing and slow version by hand to find the cause.
 
 \begin{table}[t]
 \centering
-\caption{Pilot with Qwen2.5-Coder-7B-Instruct (AWQ), one sample per kernel, medium size, Tesla T4. ``Feedback'' is the version after one feedback round.}
+\caption{Pilot with Qwen2.5-Coder-7B-Instruct (AWQ), one sample per kernel, medium size, Tesla T4. Times in ms; ratio $=t_{\text{expert}}/t_{\text{LLM}}$ (same session). FB = after one feedback round.}
 \label{tab:prelim}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrr@{}}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrl@{}}
 \toprule
-Model & Prompt & Builds & Correct \\
+\multicolumn{5}{@{}l}{\textbf{CUDA, plain prompt} (6/6 build, 5/6 correct)}\\
+Kernel & Expert & LLM & Ratio & Note \\
 \midrule
-CUDA  & plain              & 6/6 & 5/6 \\
-CUDA  & after 1 feedback round & 4/6 & 1/6 \\
-Numba & plain              & 4/6 & 0/6 \\
-Numba & after 1 feedback round & 4/6 & 0/6 \\
+stencil2d & 0.905 & 0.574 & 1.575 & naive $16{\times}16$, no tiling \\
+triad     & 0.831 & 0.777 & 1.069 & within noise \\
+spmv      & 2.489 & 4.366 & 0.570 & one thread per row \\
+nbody     & 2.167 & 6.878 & 0.315 & no shared-memory tiling \\
+gemm      & 1.139 & 4675 & 0.0002 & grid $z=n$: $n{\times}$ redundant work \\
+dot       & 0.530 & -- & -- & launch error (256\,KB shared) \\
 \midrule
-\multicolumn{4}{@{}l}{Speed ratio of correct plain CUDA versions ($t_{\text{expert}}/t_{\text{LLM}}$)}\\
+\multicolumn{5}{@{}l}{\textbf{CUDA, FB} (4/6 build, 1/6 correct): gemm unchanged and slow;}\\
+\multicolumn{5}{@{}l}{triad, dot wrong; spmv, stencil compile errors; nbody illegal address}\\
 \midrule
-\multicolumn{2}{@{}l}{stencil2d} & \multicolumn{2}{r}{1.575} \\
-\multicolumn{2}{@{}l}{triad}     & \multicolumn{2}{r}{1.069} \\
-\multicolumn{2}{@{}l}{spmv}      & \multicolumn{2}{r}{0.570} \\
-\multicolumn{2}{@{}l}{nbody}     & \multicolumn{2}{r}{0.315} \\
-\multicolumn{2}{@{}l}{gemm}      & \multicolumn{2}{r}{$<0.001$} \\
+\multicolumn{5}{@{}l}{\textbf{Numba, plain and FB} (0/12 correct): 8 environment import}\\
+\multicolumn{5}{@{}l}{errors; 4 C-style float literals (\texttt{0.25f}) in Python}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Correctness.} With the plain prompt, all six CUDA versions compiled and five were correct (pass@1 $=0.83$); the dot product was the one failure.
-No Numba version was correct, and two of six did not build.
-Before attributing this to the model we must rule out the harness: four of our own expert Numba kernels failed in the first baseline run because of a launch-configuration incompatibility with the installed \texttt{numba-cuda}, and generated code may hit the same or a similar interface problem.
+\textbf{Correctness.} With the plain prompt, all six CUDA versions compiled and five were correct (pass@1 $=0.83$).
+The dot product failed at launch: it requested one float of dynamic shared memory per block, 256\,KB for $2^{24}$ elements, far above the 48\,KB limit, and its in-block reduction reads shared memory that is never written, so it would have been wrong anyway.
 
-\textbf{Speed.} Two of the five correct CUDA versions were faster than our expert code: the stencil by $1.58\times$ and the triad by $1.07\times$.
-The stencil result fits the baseline finding of Section~\ref{sec:stencil} that our shared-memory tiled CUDA stencil is not the fastest possible version on the T4; we will inspect the generated code to confirm what it does differently.
-The triad gain of 7\% is within the run-to-run variation we measured and should not be read as a real win.
-SpMV ($0.57\times$) and $n$-body ($0.32\times$) were correct but clearly slower, and the GEMM was correct but more than three orders of magnitude slower than the expert; we have not yet inspected its code and profile to find out why.
+No Numba version was correct, but most failures were not the model's.
+Eight of the twelve Numba versions failed at import with a version conflict between the \texttt{cuda.core} and \texttt{cuda-bindings} packages. This most likely appeared when vLLM was installed after the expert timings, because the expert Numba kernels ran correctly earlier in the same session.
+The other four (stencil and $n$-body, in both rounds) are genuine model errors: the model wrote C single-precision literals such as \texttt{0.25f} in Python, which is a syntax error.
+The Numba pilot must therefore be repeated in an environment where the model server and the timing harness have separate Python environments.
 
-\textbf{Feedback.} After one feedback round, only one of six CUDA versions was still correct (the slow GEMM), and two no longer compiled.
-Because the harness keeps the best version so far, the best-so-far correctness stayed at 5/6 and the median best speed ratio at 0.57, but the round itself made the code worse.
-With one sample and one round we cannot tell whether this is typical; it does show that the full evaluation must report both the per-round and the best-so-far numbers.
+\textbf{Speed.} Two of the five correct CUDA versions were faster than our expert code.
+The stencil, a plain one-thread-per-point kernel with $16\times16$ blocks and no shared memory, ran $1.58\times$ faster than our shared-memory tiled kernel. This confirms the baseline finding of Section~\ref{sec:stencil} that explicit tiling does not pay off for a 5-point stencil on the T4, where the caches already capture the reuse.
+The triad gain of 7\% is within the run-to-run variation we measured and is not a real win.
+SpMV ($0.57\times$) uses one thread per row, so threads of a warp read different rows (uncoalesced) and long rows stall their warps, the problem the CSR-vector expert avoids~\cite{bell09}.
+$N$-body ($0.32\times$) reads every body from global memory without shared-memory tiling.
+The GEMM gives correct results but takes 4.7\,s against 1.14\,ms, a ratio of 0.0002. The model launched a three-dimensional grid with $z=n=1024$ but never used the $z$ index, so all 1024 layers recompute and rewrite the same output matrix, multiplying the work by $n$ on top of an untiled inner loop.
+This is a failure that correctness tests cannot catch and that only timing reveals, which is the motivation for this benchmark.
+
+\textbf{Feedback.} After one feedback round only one of six CUDA versions was correct, the GEMM, and it was no faster: told that it reached 0\% of peak, the model removed only the unused line \texttt{int k = blockIdx.z;} and kept the $n$-deep grid.
+Told that its triad already reached 81\% of peak bandwidth and asked to make it faster, the model added shared-memory staging, which cannot help a kernel with no reuse, and declared two \texttt{extern \_\_shared\_\_} arrays, which alias the same memory, so the result became wrong.
+The dot product also became wrong, SpMV and the stencil stopped compiling, and $n$-body made an illegal memory access.
+Because the harness keeps the best version so far, best-so-far correctness stayed at 5/6 and the median best speed ratio at 0.57, but the round itself made things worse.
+One caveat limits this result: the profiler step returned no metrics in this session, so the feedback contained only time, bandwidth and roofline shares, not the Nsight Compute counters our protocol intends.
+The pilot therefore tests feedback with performance numbers only; whether profiler counters help remains open.
 
 %=====================================================================
 \section{Discussion}
@@ -394,24 +406,24 @@ Section~\ref{sec:prelim} is a pilot with one sample per task. The full evaluatio
 
 %=====================================================================
 \section{Limitations}
-All measurements come from one GPU model in one cloud session; the T4's clocks were not recorded and the two runs disagree by up to 21\% for compute-bound CUDA kernels.
+All measurements come from one GPU model in two Kaggle sessions; the T4's clocks were not recorded and the two runs disagree by up to 21\% for compute-bound CUDA kernels.
 Peaks are spec-sheet values, not measured ones.
 OpenACC is timed on the host, CUDA and Numba with device events, so small-size comparisons across models include different overheads.
 The SpMV byte count is a lower bound.
-Four Numba baselines are pending a re-run.
+Four Numba baselines are measured only at the medium size so far.
 The expert versions are written by us; stronger experts exist, as cuBLAS shows for GEMM.
 The LLM results so far come from one sample per task and one feedback round, so every percentage in Section~\ref{sec:prelim} rests on six versions or fewer. The study uses a 7B-parameter quantised open model, which may understate what larger models can do.
 
 %=====================================================================
 \section{Future Work}
-Next steps are to re-run the four Numba baselines, record GPU clocks and repeat each timing in several sessions, and find why no Numba candidate passed and why the generated GEMM is so slow, and run the full LLM evaluation with the open model and a commercial model.
+Next steps are to time the four remaining Numba baselines at the large size, record GPU clocks and repeat each timing in several sessions, and repeat the Numba pilot with the model server in a separate Python environment, fix the missing profiler metrics, and run the full LLM evaluation with the open model and a commercial model.
 Beyond that we plan to add GPUs of other generations (P100, A100, L4), kernels taken from real applications, FP16 and Tensor Core variants of GEMM, and multi-GPU kernels with MPI, and to test whether profiler feedback transfers across programming models.
 
 %=====================================================================
 \section{Conclusion}
 We built an open benchmark and harness for judging AI-written GPU code by speed as well as correctness, across CUDA, OpenACC and Numba, and measured its expert baselines on a free Tesla T4.
 Well-written memory-bound kernels reach about 80\% of peak bandwidth in every model, compute-bound kernels show gaps of up to 8$\times$ between a vendor library and directive-based code, a simple OpenACC stencil beats a shared-memory CUDA stencil, and run-to-run variation of up to 21\% must be accounted for before claiming that any generated kernel is faster or slower than an expert's.
-A first pilot with a 7B open model already shows both sides of the question: correct CUDA for five of six kernels, two of them faster than our expert code, but also a correct GEMM that is orders of magnitude too slow, a feedback round that made code worse, and no correct Numba code.
+A first pilot with a 7B open model already shows both sides of the question: correct CUDA for five of six kernels, one of them 1.58$\times$ faster than our expert stencil, but also a correct GEMM that is 4000$\times$ too slow because it repeats all its work $n$ times, and a feedback round that made the code worse.
 
 \section*{Code and Data Availability}
 Code, kernels, prompts and all measurements: \url{https://github.com/madhumeeta27/llm-gpu-kernels}.

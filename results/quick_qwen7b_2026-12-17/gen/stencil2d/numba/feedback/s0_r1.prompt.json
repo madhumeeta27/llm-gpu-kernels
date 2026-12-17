@@ -1,0 +1,18 @@
+[
+ {
+  "role": "system",
+  "content": "You are an expert GPU programmer. You write correct, fast code and return it in one code block."
+ },
+ {
+  "role": "user",
+  "content": "Port the following serial C function to Python with Numba CUDA so it runs on an NVIDIA GPU.\n\nTask: One Jacobi sweep of a 5-point stencil on a row-major ny x nx grid. For interior points (0 < i < ny-1, 0 < j < nx-1): out[i*nx+j] = 0.25f * (inp[(i-1)*nx+j] + inp[(i+1)*nx+j] + inp[i*nx+j-1] + inp[i*nx+j+1]). Boundary points are copied: out[k] = inp[k].\n\nSerial C reference:\n```c\n/* Serial reference: one 5-point Jacobi sweep, boundary copied. */\nvoid stencil2d(float *out, const float *inp, int nx, int ny)\n{\n    for (int i = 0; i < ny; i++)\n        for (int j = 0; j < nx; j++) {\n            int k = i * nx + j;\n            if (i == 0 || j == 0 || i == ny - 1 || j == nx - 1)\n                out[k] = inp[k];\n            else\n                out[k] = 0.25f * (inp[k - nx] + inp[k + nx] + inp[k - 1] + inp[k + 1]);\n        }\n}\n```\n\nRequirements:\n- Write Python using Numba's CUDA target (`from numba import cuda`). Define a function with exactly this signature:\n  `def run(out, inp, nx, ny):`\n- Array arguments are 1-D Numba CUDA device arrays already on the GPU. Scalar arguments are numpy.float32 or numpy.int32. Do not copy arrays to or from the host.\n- run() launches one or more @cuda.jit kernels. It is called many times and must give the same result every time.\n- Use only numba, numpy and math.\n\nReturn the complete file in a single ```python code block."
+ },
+ {
+  "role": "assistant",
+  "content": "```python\nimport numpy as np\nfrom numba import cuda, float32, int32\n\n@cuda.jit\ndef jacobi_sweep_kernel(out, inp, nx, ny):\n    i, j = cuda.grid(2)\n    if i > 0 and i < ny - 1 and j > 0 and j < nx - 1:\n        k = i * nx + j\n        out[k] = 0.25f * (inp[k - nx] + inp[k + nx] + inp[k - 1] + inp[k + 1])\n    else:\n        k = i * nx + j\n        out[k] = inp[k]\n\ndef run(out, inp, nx, ny):\n    threads_per_block = 16, 16\n    blocks_per_grid_x = (nx + threads_per_block[0] - 1) // threads_per_block[0]\n    blocks_per_grid_y = (ny + threads_per_block[1] - 1) // threads_per_block[1]\n    blocks_per_grid = blocks_per_grid_x, blocks_per_grid_y\n    \n    jacobi_sweep_kernel[blocks_per_grid, threads_per_block](out, inp, nx, ny)\n\n# Example usage:\n# nx, ny = 32, 32\n# inp = np.random.rand(ny * nx).astype(np.float32)\n# out = np.empty_like(inp)\n# run(out, inp, nx, ny)\n# print(out)\n```\n\nThis code defines a CUDA kernel `jacobi_sweep_kernel` that performs a single Jacobi sweep on a 5-point stencil. The kernel is launched in the `run` function, which sets up the grid and block dimensions and calls the kernel. The `run` function is designed to be called multiple times with the same result, as required."
+ },
+ {
+  "role": "user",
+  "content": "Your code failed to compile. Compiler output:\n```\nSyntaxError: invalid decimal literal (s0_r0.py, line 9)\n```\nFix the error. Return the complete file again in a single ```python code block."
+ }
+]

@@ -1,0 +1,31 @@
+gpu,kernel,backend,variant,size,build_ok,run_ok,correct,median_ms,min_ms,gbps,gflops,pct_peak_bw,pct_peak_flops,max_abs_err,max_rel_err,impl,profile,build_log,run_log
+Tesla T4,triad,cuda,cuda,medium,True,True,True,0.830736,0.82608,242.34725833477782,40.391209722462975,75.73351822961807,0.4986569101538639,2.384185791015625e-07,1.192092327073895e-07,/kaggle/working/llm-gpu-kernels/kernels/triad/expert/cuda.cu,,,"RESULT {""median_ms"": 0.830736, ""min_ms"": 0.826080, ""max_ms"": 0.845824, ""reps"": 10}
+"
+Tesla T4,triad,numba,numba,medium,True,True,True,0.9906720221042633,0.972320020198822,203.22224460560307,33.870374100933844,63.50695143925096,0.4181527666781956,2.384185791015625e-07,1.192092327073895e-07,/kaggle/working/llm-gpu-kernels/kernels/triad/expert/numba.py,,,"RESULT {""median_ms"": 0.9906720221042633, ""min_ms"": 0.972320020198822, ""max_ms"": 1.035264015197754, ""reps"": 10}
+"
+Tesla T4,dot,cuda,cuda,medium,True,True,True,0.53008,0.527776,253.2027769393299,63.30069423483248,79.1258677935406,0.7814900522818825,0.00030517578125,5.751203180461368e-07,/kaggle/working/llm-gpu-kernels/kernels/dot/expert/cuda.cu,,,"RESULT {""median_ms"": 0.530080, ""min_ms"": 0.527776, ""max_ms"": 0.538304, ""reps"": 10}
+"
+Tesla T4,dot,numba,numba,medium,True,True,True,0.5918880105018616,0.5832319855690002,226.7620320374404,56.6905080093601,70.86313501170012,0.6998828149303716,0.00048828125,9.201925088738189e-07,/kaggle/working/llm-gpu-kernels/kernels/dot/expert/numba.py,,,"RESULT {""median_ms"": 0.5918880105018616, ""min_ms"": 0.5832319855690002, ""max_ms"": 0.7864320278167725, ""reps"": 10}
+/usr/local/lib/python3.13/dist-packages/numba_cuda/numba/cuda/dispatcher.py:716: NumbaPerformanceWarning: [1mGrid size 1 will likely result in GPU under-utilization due to low occupancy.[0m
+  warn(errors.NumbaPerformanceWarning(msg))
+"
+Tesla T4,stencil2d,cuda,cuda,medium,True,True,True,0.90456,0.90112,148.37902184487484,74.18951092243742,46.36844432652339,0.9159198879313262,0.0,0.0,/kaggle/working/llm-gpu-kernels/kernels/stencil2d/expert/cuda.cu,,,"RESULT {""median_ms"": 0.904560, ""min_ms"": 0.901120, ""max_ms"": 0.909248, ""reps"": 10}
+"
+Tesla T4,stencil2d,numba,numba,medium,True,True,True,2.057215929031372,2.037760019302368,65.24241140947981,32.62120570473991,20.388253565462442,0.40273093462641857,0.0,0.0,/kaggle/working/llm-gpu-kernels/kernels/stencil2d/expert/numba.py,,,"RESULT {""median_ms"": 2.057215929031372, ""min_ms"": 2.037760019302368, ""max_ms"": 2.077824115753174, ""reps"": 10}
+"
+Tesla T4,spmv,cuda,cuda,medium,True,True,True,2.48888,2.487072,77.61365754877694,12.373870174536338,24.254267983992797,0.15276382931526342,5.7220458984375e-06,0.04041720990873533,/kaggle/working/llm-gpu-kernels/kernels/spmv/expert/cuda.cu,,,"RESULT {""median_ms"": 2.488880, ""min_ms"": 2.487072, ""max_ms"": 2.494560, ""reps"": 10}
+"
+Tesla T4,spmv,numba,numba,medium,True,True,True,2.852255940437317,2.8313920497894287,67.72571747905008,10.797445475835557,21.164286712203147,0.13330179599796985,5.7220458984375e-06,0.04041720990873533,/kaggle/working/llm-gpu-kernels/kernels/spmv/expert/numba.py,,,"RESULT {""median_ms"": 2.852255940437317, ""min_ms"": 2.8313920497894287, ""max_ms"": 2.9257280826568604, ""reps"": 10}
+"
+Tesla T4,gemm,cuda,cuda,medium,True,True,True,1.138624,1.120448,11.050980833005454,1886.034062166264,3.4534315103142044,23.28437113785511,4.76837158203125e-06,0.0661555062206996,/kaggle/working/llm-gpu-kernels/kernels/gemm/expert/cuda.cu,,,"RESULT {""median_ms"": 1.138624, ""min_ms"": 1.120448, ""max_ms"": 1.146880, ""reps"": 10}
+"
+Tesla T4,gemm,cuda,cuda_cublas,medium,True,True,True,0.50176,0.500288,25.077551020408166,4279.902040816327,7.836734693877551,52.83829680020156,1.811981201171875e-05,0.09422936449963477,/kaggle/working/llm-gpu-kernels/kernels/gemm/expert/cuda_cublas.cu,,,"RESULT {""median_ms"": 0.501760, ""min_ms"": 0.500288, ""max_ms"": 0.503520, ""reps"": 10}
+"
+Tesla T4,gemm,numba,numba,medium,True,True,True,3.6652320623397827,3.639296054840088,3.433046471815325,585.9065978564822,1.0728270224422891,7.233414788351633,4.76837158203125e-06,0.0661555062206996,/kaggle/working/llm-gpu-kernels/kernels/gemm/expert/numba.py,,,"RESULT {""median_ms"": 3.6652320623397827, ""min_ms"": 3.639296054840088, ""max_ms"": 3.6862399578094482, ""reps"": 10}
+"
+Tesla T4,nbody,cuda,cuda,medium,True,True,True,2.166736,2.153952,0.483942667680788,2477.7864585256348,0.15123208365024626,30.589956278094256,5.960464477539063e-08,0.0013045682251908396,/kaggle/working/llm-gpu-kernels/kernels/nbody/expert/cuda.cu,,,"RESULT {""median_ms"": 2.166736, ""min_ms"": 2.153952, ""max_ms"": 2.175136, ""reps"": 10}
+"
+Tesla T4,nbody,numba,numba,medium,True,True,True,2.6291520595550537,2.617311954498291,0.39882668489606354,2041.9926266678458,0.12463333903001986,25.20978551441785,5.960464477539063e-08,0.0023902588925996606,/kaggle/working/llm-gpu-kernels/kernels/nbody/expert/numba.py,,,"RESULT {""median_ms"": 2.6291520595550537, ""min_ms"": 2.617311954498291, ""max_ms"": 2.6582720279693604, ""reps"": 10}
+/usr/local/lib/python3.13/dist-packages/numba_cuda/numba/cuda/dispatcher.py:716: NumbaPerformanceWarning: [1mGrid size 64 will likely result in GPU under-utilization due to low occupancy.[0m
+  warn(errors.NumbaPerformanceWarning(msg))
+"

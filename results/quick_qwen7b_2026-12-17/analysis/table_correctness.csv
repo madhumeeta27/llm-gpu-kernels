@@ -1,0 +1,5 @@
+model,backend,style,versions,build_pct,correct_pct,pass@1,pass@5
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,feedback,6,66.66666666666666,16.666666666666664,0.16666666666666666,
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,plain,6,100.0,83.33333333333334,0.8333333333333334,
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,numba,feedback,6,66.66666666666666,0.0,0.0,
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,numba,plain,6,66.66666666666666,0.0,0.0,

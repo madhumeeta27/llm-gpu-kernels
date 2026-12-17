@@ -1,0 +1,24 @@
+The error indicates that the installed version of `cuda-bindings` is not compatible with the CUDA version you are using. You need to upgrade `cuda-bindings` to a version that is compatible with CUDA 13.
+
+To fix this, you can upgrade `cuda-bindings` using pip. However, since you are running this in a Kaggle environment, you might not have the necessary permissions to upgrade packages. In that case, you can try installing the compatible version of `cuda-bindings` directly from the source or contact your system administrator for assistance.
+
+Here is the code block with the necessary imports and function definitions:
+
+```python
+from numba import cuda
+import numpy as np
+import math
+
+@cuda.jit
+def dot_kernel(result, x, y, n):
+    i = cuda.grid(1)
+    if i < n:
+        result[0] += x[i] * y[i]
+
+def run(result, x, y, n):
+    threads_per_block = 256
+    blocks_per_grid = math.ceil(n / threads_per_block)
+    dot_kernel[blocks_per_grid, threads_per_block](result, x, y, n)
+```
+
+Make sure to upgrade `cuda-bindings` before running this code. If you are using a Kaggle environment, you might need to contact your system administrator for assistance.

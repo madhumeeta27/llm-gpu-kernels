@@ -1,0 +1,10 @@
+[
+ {
+  "role": "system",
+  "content": "You are an expert GPU programmer. You write correct, fast code and return it in one code block."
+ },
+ {
+  "role": "user",
+  "content": "Port the following serial C function to Python with Numba CUDA so it runs on an NVIDIA GPU.\n\nTask: Dot product: result[0] = sum over i of x[i] * y[i], for 0 <= i < n. result points to a single float.\n\nSerial C reference:\n```c\n/* Serial reference. Accumulates in double so it is accurate. */\nvoid dot(float *result, const float *x, const float *y, int n)\n{\n    double sum = 0.0;\n    for (int i = 0; i < n; i++)\n        sum += (double)x[i] * (double)y[i];\n    result[0] = (float)sum;\n}\n```\n\nRequirements:\n- Write Python using Numba's CUDA target (`from numba import cuda`). Define a function with exactly this signature:\n  `def run(result, x, y, n):`\n- Array arguments are 1-D Numba CUDA device arrays already on the GPU. Scalar arguments are numpy.float32 or numpy.int32. Do not copy arrays to or from the host.\n- run() launches one or more @cuda.jit kernels. It is called many times and must give the same result every time.\n- Use only numba, numpy and math.\n\nReturn the complete file in a single ```python code block."
+ }
+]

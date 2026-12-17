@@ -1,0 +1,10 @@
+[
+ {
+  "role": "system",
+  "content": "You are an expert GPU programmer. You write correct, fast code and return it in one code block."
+ },
+ {
+  "role": "user",
+  "content": "Port the following serial C function to Python with Numba CUDA so it runs on an NVIDIA GPU.\n\nTask: STREAM triad: a[i] = b[i] + s * c[i] for 0 <= i < n.\n\nSerial C reference:\n```c\n/* Serial reference. a[i] = b[i] + s * c[i]. */\nvoid triad(float *a, const float *b, const float *c, float s, int n)\n{\n    for (int i = 0; i < n; i++)\n        a[i] = b[i] + s * c[i];\n}\n```\n\nRequirements:\n- Write Python using Numba's CUDA target (`from numba import cuda`). Define a function with exactly this signature:\n  `def run(a, b, c, s, n):`\n- Array arguments are 1-D Numba CUDA device arrays already on the GPU. Scalar arguments are numpy.float32 or numpy.int32. Do not copy arrays to or from the host.\n- run() launches one or more @cuda.jit kernels. It is called many times and must give the same result every time.\n- Use only numba, numpy and math.\n\nReturn the complete file in a single ```python code block."
+ }
+]

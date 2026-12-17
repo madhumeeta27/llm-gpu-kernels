@@ -1,0 +1,18 @@
+[
+ {
+  "role": "system",
+  "content": "You are an expert GPU programmer. You write correct, fast code and return it in one code block."
+ },
+ {
+  "role": "user",
+  "content": "Port the following serial C function to CUDA C++ so it runs on an NVIDIA GPU.\n\nTask: Dense matrix multiply C = A * B. All matrices are n x n, row-major, float32: C[i*n+j] = sum over k of A[i*n+k] * B[k*n+j].\n\nSerial C reference:\n```c\n/* Serial reference. i-k-j loop order so the inner loop is contiguous. */\nvoid gemm(float *C, const float *A, const float *B, int n)\n{\n    for (int i = 0; i < n * n; i++) C[i] = 0.0f;\n    for (int i = 0; i < n; i++)\n        for (int k = 0; k < n; k++) {\n            float a = A[i * n + k];\n            for (int j = 0; j < n; j++)\n                C[i * n + j] += a * B[k * n + j];\n        }\n}\n```\n\nRequirements:\n- Write CUDA C++ for an NVIDIA GPU. Provide a host function with exactly this signature:\n  `void gemm(float *C, const float *A, const float *B, int n)`\n- Every pointer argument is a device pointer. The inputs are already on the GPU and the output buffers are already allocated. Do not copy data between host and device, and do not free the arguments.\n- The host function launches one or more kernels. The caller synchronizes and times it.\n- It is called many times and must give the same result every time. Temporary device buffers may be allocated once and reused (for example through a static pointer).\n- Use only the CUDA runtime and standard headers. No cuBLAS, cuSPARSE, Thrust or CUB.\n- Do not write a main() function.\n\nReturn the complete file in a single ```cuda code block."
+ },
+ {
+  "role": "assistant",
+  "content": "```cuda\n#include <cuda_runtime.h>\n\n__global__ void gemmKernel(float *C, const float *A, const float *B, int n)\n{\n    int i = blockIdx.y * blockDim.y + threadIdx.y;\n    int j = blockIdx.x * blockDim.x + threadIdx.x;\n    int k = blockIdx.z;\n\n    if (i < n && j < n) {\n        float sum = 0.0f;\n        for (int kk = 0; kk < n; kk++)\n            sum += A[i * n + kk] * B[kk * n + j];\n        C[i * n + j] = sum;\n    }\n}\n\nvoid gemm(float *C, const float *A, const float *B, int n)\n{\n    dim3 blockSize(16, 16);\n    dim3 gridSize((n + blockSize.x - 1) / blockSize.x, (n + blockSize.y - 1) / blockSize.y, n);\n\n    gemmKernel<<<gridSize, blockSize>>>(C, A, B, n);\n    cudaDeviceSynchronize();\n}\n```"
+ },
+ {
+  "role": "user",
+  "content": "Your code is correct. Median time: 4675.1455 ms for n=1024. It achieved 0.0 GB/s and 0.5 GFLOP/s, which is 0% of the GPU's peak memory bandwidth (320 GB/s) and 0% of its peak FP32 throughput (8.1 TFLOP/s). The arithmetic intensity is 170.67 flop/byte against a ridge point of 25.3, so this kernel is compute-bound. Make it faster while keeping it correct. Return the complete file again in a single ```cuda code block."
+ }
+]
