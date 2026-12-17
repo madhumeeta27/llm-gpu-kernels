@@ -14,6 +14,37 @@ import numpy as np
 from harness.spec import NP_TYPE, arrays, eval_expr, load_kernel, scalars
 
 
+def _int_launch_dims():
+    """Make kernel[grid, block] accept numpy integers.
+
+    Scalar arguments arrive as np.int32 (as the prompt promises), so launch
+    sizes computed from them are numpy integers. Recent numba-cuda releases
+    (the cuda.core launch path) reject those with "LaunchConfig.grid must be
+    an int". Casting them here keeps expert and LLM-written code from failing
+    for that reason alone.
+    """
+    try:
+        from numba.cuda.dispatcher import CUDADispatcher
+    except Exception:          # CUDA simulator or an older layout: nothing to patch
+        return
+    orig = getattr(CUDADispatcher, "configure", None)
+    if orig is None or getattr(orig, "_lgk_int_dims", False):
+        return
+
+    def to_int(v):
+        if isinstance(v, (tuple, list)):
+            return tuple(to_int(x) for x in v)
+        if isinstance(v, np.integer):
+            return int(v)
+        return v
+
+    def configure(self, griddim, blockdim, stream=0, sharedmem=0):
+        return orig(self, to_int(griddim), to_int(blockdim), stream, to_int(sharedmem))
+
+    configure._lgk_int_dims = True
+    CUDADispatcher.configure = configure
+
+
 def main(argv):
     kernel, impl_path, inp, outp = argv[1:5]
     reps, warm = int(argv[5]), int(argv[6])
@@ -24,6 +55,7 @@ def main(argv):
         sc[s["name"]] = np.float32(float(raw)) if s["dtype"] == "float32" else np.int32(int(raw))
 
     from numba import cuda
+    _int_launch_dims()
 
     modspec = importlib.util.spec_from_file_location("impl_under_test", impl_path)
     mod = importlib.util.module_from_spec(modspec)

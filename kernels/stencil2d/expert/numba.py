@@ -39,5 +39,5 @@ def _stencil(out, inp, nx, ny):
 
 
 def run(out, inp, nx, ny):
-    grid = ((nx + BX - 1) // BX, (ny + BY - 1) // BY)
+    grid = (int((nx + BX - 1) // BX), int((ny + BY - 1) // BY))
     _stencil[grid, (BX, BY)](out, inp, nx, ny)

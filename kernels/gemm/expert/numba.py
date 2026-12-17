@@ -27,5 +27,5 @@ def _gemm(C, A, B, n):
 
 
 def run(C, A, B, n):
-    grid = ((n + TPB - 1) // TPB, (n + TPB - 1) // TPB)
+    grid = (int((n + TPB - 1) // TPB), int((n + TPB - 1) // TPB))
     _gemm[grid, (TPB, TPB)](C, A, B, n)

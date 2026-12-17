@@ -52,5 +52,5 @@ def _nbody(new_pos, new_vel, pos, vel, dt, eps2, n):
 
 
 def run(new_pos, new_vel, pos, vel, dt, eps2, n):
-    blocks = (n + THREADS - 1) // THREADS
+    blocks = int((n + THREADS - 1) // THREADS)
     _nbody[blocks, THREADS](new_pos, new_vel, pos, vel, dt, eps2, n)
