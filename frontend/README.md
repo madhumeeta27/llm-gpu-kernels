@@ -5,10 +5,12 @@ A React + Vite dashboard for the project: overview charts, a run explorer
 labelling table, the kernels and their expert code, and the real output of a
 mock-model pipeline run.
 
-**Until the GPU run is done it shows demo data.** Every benchmark number in
-demo mode is synthetic (made by `scripts/make_demo_data.py` from a seeded random
-model) and the page says so on every view. The roofline ceilings, lower-bound
-times and serial CPU timings are real calculations and measurements.
+**It shows real measurements.** The Real T4 tab has the expert timings from
+`results/kaggle_t4_2026-12-17/`. The other tabs open on the real AI run from the
+same day (Qwen2.5-Coder 7B writing CUDA and Numba, timed on a Tesla T4), copied
+into `src/data/run/`. Only the Pipeline check tab uses a stand-in model, to test
+the code path. Kernel specs, code and prompts come from `src/data/demo.json`,
+which is built from this repository by `scripts/make_demo_data.py`.
 
 ## Run it
 
@@ -28,7 +30,15 @@ After the Kaggle notebook finishes, open the **Load real data** tab and pick
 `results/expert.csv` and `runs/<name>/results.jsonl` together. They are read in
 the browser only.
 
-## Rebuild the demo data
+## Make a newer run the default
+
+Unzip the notebook's `results.zip` at the repository root, then:
+
+```bash
+python frontend/scripts/bake_run.py --expert results/expert.csv --run runs/quick-qwen7b
+```
+
+## Rebuild the kernel and prompt data
 
 From the repository root:
 

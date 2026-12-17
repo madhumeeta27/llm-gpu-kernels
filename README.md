@@ -17,7 +17,7 @@ analysis/analyze.py           tables (CSV + Markdown) and figures for the paper
 config/                       experiment settings and GPU peak numbers
 setup/                        OpenACC compiler install script, environment check
 notebooks/kaggle_run.ipynb    runs everything on Kaggle, top to bottom
-frontend/                     web dashboard (npm run dev) with demo data and a loader for real results
+frontend/                     web dashboard (npm run dev) with the real T4 and AI-run results
 paper/                        2-page IEEE draft for the HiPC Student Research Symposium
 ```
 
@@ -51,8 +51,8 @@ All prompts are saved next to the replies (`runs/<name>/gen/.../*.prompt.json`) 
 ## Dashboard
 
 `frontend/` holds a web dashboard for presenting the project. With Node.js installed:
-`cd frontend && npm install && npm run dev`. It shows clearly labelled demo data
-until you load real results. See `frontend/README.md`.
+`cd frontend && npm install && npm run dev`. It opens on the real Kaggle
+results (expert timings and the first AI run). See `frontend/README.md`.
 
 ## Running it on Kaggle (recommended)
 

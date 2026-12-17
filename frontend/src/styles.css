@@ -84,7 +84,7 @@ tr.click:hover, tr.sel { background: var(--sea) }
 
 .st { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; white-space: nowrap }
 .st::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor }
-.st.ok { color: var(--ok) } .st.slow { color: var(--slow) } .st.wrong, .st.runtime, .st.compile { color: var(--bad) } .st.none { color: var(--soft) }
+.st.ok { color: var(--ok) } .st.slow { color: var(--slow) } .st.wrong, .st.runtime, .st.compile { color: var(--bad) } .st.none, .st.env { color: var(--soft) }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px }
 .chip { font-size: 13px; background: var(--sea); border-radius: 4px; padding: 2px 8px }
