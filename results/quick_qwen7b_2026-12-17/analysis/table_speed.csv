@@ -1,0 +1,7 @@
+model,backend,style,kernel,correct_versions,median_speed_ratio,best_speed_ratio,share_within_80pct_of_expert
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,feedback,gemm,1,0.000234194362061691,0.000234194362061691,0.0
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,plain,gemm,1,0.00024354835545794528,0.00024354835545794528,0.0
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,plain,nbody,1,0.31500874630143105,0.31500874630143105,0.0
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,plain,spmv,1,0.5700846212201727,0.5700846212201727,0.0
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,plain,stencil2d,1,1.5749665700913753,1.5749665700913753,1.0
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,plain,triad,1,1.069411546621079,1.069411546621079,1.0

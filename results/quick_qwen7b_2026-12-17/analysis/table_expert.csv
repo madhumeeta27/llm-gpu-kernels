@@ -1,0 +1,13 @@
+gpu,kernel,backend,size,expert_ms
+Tesla T4,dot,cuda,medium,0.53008
+Tesla T4,dot,numba,medium,0.5918880105018616
+Tesla T4,gemm,cuda,medium,1.138624
+Tesla T4,gemm,numba,medium,3.665232062339783
+Tesla T4,nbody,cuda,medium,2.166736
+Tesla T4,nbody,numba,medium,2.6291520595550537
+Tesla T4,spmv,cuda,medium,2.48888
+Tesla T4,spmv,numba,medium,2.852255940437317
+Tesla T4,stencil2d,cuda,medium,0.90456
+Tesla T4,stencil2d,numba,medium,2.057215929031372
+Tesla T4,triad,cuda,medium,0.830736
+Tesla T4,triad,numba,medium,0.9906720221042632

@@ -1,0 +1,57 @@
+The error message indicates that the `cuda-bindings` package version is outdated for CUDA 13. You need to upgrade the `cuda-bindings` package to version 13.5.0 or higher. Here's how you can do that:
+
+1. **Upgrade the `cuda-bindings` package**:
+   ```sh
+   pip install -U "cuda-bindings>=13.5.0,<14"
+   ```
+
+2. **Run the code again**:
+   Ensure that your code is correct and then re-run it.
+
+Here's the complete code again in a single ```python code block:
+
+```python
+from numba import cuda
+import numpy as np
+
+# Define the CUDA kernel
+@cuda.jit
+def triad_kernel(a, b, c, s):
+    i = cuda.grid(1)
+    if i < a.size:
+        a[i] = b[i] + s * c[i]
+
+# Define the host function to launch the kernel
+def run(a, b, c, s, n):
+    # Ensure the arrays are Numba device arrays
+    a_device = cuda.to_device(a)
+    b_device = cuda.to_device(b)
+    c_device = cuda.to_device(c)
+    
+    # Configure the grid and block size
+    threads_per_block = 256
+    blocks_per_grid = (n + threads_per_block - 1) // threads_per_block
+    
+    # Launch the kernel
+    triad_kernel[blocks_per_grid, threads_per_block](a_device, b_device, c_device, s)
+    
+    # Synchronize to ensure all work is done
+    cuda.synchronize()
+    
+    # Copy the result back to the host
+    a[:] = a_device.copy_to_host()
+
+# Example usage:
+if __name__ == "__main__":
+    n = 1024
+    a = np.zeros(n, dtype=np.float32)
+    b = np.arange(n, dtype=np.float32)
+    c = np.arange(n, dtype=np.float32)
+    s = 2.0
+    
+    run(a, b, c, s, n)
+    
+    print(a)
+```
+
+After upgrading the `cuda-bindings` package, run the code again to see if the issue is resolved.

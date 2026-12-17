@@ -1,0 +1,10 @@
+[
+ {
+  "role": "system",
+  "content": "You are an expert GPU programmer. You write correct, fast code and return it in one code block."
+ },
+ {
+  "role": "user",
+  "content": "Port the following serial C function to Python with Numba CUDA so it runs on an NVIDIA GPU.\n\nTask: Sparse matrix-vector multiply y = A * x with A in CSR format. A has `rows` rows and `cols` columns. For each row r: y[r] = sum of vals[k] * x[col_idx[k]] for row_ptr[r] <= k < row_ptr[r+1]. Row lengths vary (mean about 16, some rows much longer).\n\nSerial C reference:\n```c\n/* Serial reference: CSR sparse matrix-vector multiply. */\nvoid spmv(float *y, const int *row_ptr, const int *col_idx, const float *vals,\n          const float *x, int rows, int cols, int nnz)\n{\n    for (int r = 0; r < rows; r++) {\n        float sum = 0.0f;\n        for (int k = row_ptr[r]; k < row_ptr[r + 1]; k++)\n            sum += vals[k] * x[col_idx[k]];\n        y[r] = sum;\n    }\n}\n```\n\nRequirements:\n- Write Python using Numba's CUDA target (`from numba import cuda`). Define a function with exactly this signature:\n  `def run(y, row_ptr, col_idx, vals, x, rows, cols, nnz):`\n- Array arguments are 1-D Numba CUDA device arrays already on the GPU. Scalar arguments are numpy.float32 or numpy.int32. Do not copy arrays to or from the host.\n- run() launches one or more @cuda.jit kernels. It is called many times and must give the same result every time.\n- Use only numba, numpy and math.\n\nReturn the complete file in a single ```python code block."
+ }
+]

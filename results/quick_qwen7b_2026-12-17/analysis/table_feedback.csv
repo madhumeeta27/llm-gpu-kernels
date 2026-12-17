@@ -1,0 +1,5 @@
+model,backend,round,correct_pct_this_round,correct_pct_best_so_far,median_best_speed_ratio_of_correct
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,0,83.33333333333334,83.33333333333334,0.5700846212201727
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,cuda,1,16.666666666666664,83.33333333333334,0.5700846212201727
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,numba,0,0.0,0.0,
+Qwen/Qwen2.5-Coder-7B-Instruct-AWQ,numba,1,0.0,0.0,
