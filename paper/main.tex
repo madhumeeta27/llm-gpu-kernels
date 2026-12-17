@@ -5,6 +5,9 @@
 % Text in red is a placeholder to replace before submission.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -28,10 +31,29 @@
 \title{How Fast Is AI-Written GPU Code? A Benchmark and Expert Baselines for CUDA, OpenACC and Numba Kernels on a Low-Cost GPU}
 
 \author{
-\IEEEauthorblockN{Madhumeeta Omprakash, M L Varshitha, Mohan Karthik and Minal Moharir}
-\IEEEauthorblockA{\textit{Department of Computer Science and Engineering}\\
-\textit{RV College of Engineering}, Bengaluru, India\\
-madhumeetao.cs23@rvce.edu.in, mkvarshitha.cs23@rvce.edu.in, mohankarthik@rvce.edu.in, minalmoharir@rvce.edu.in}
+\IEEEauthorblockN{Madhumeeta Omprakash}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering}\\
+\textit{RV College of Engineering}\\
+Bengaluru, India\\
+madhumeetao.cs23@rvce.edu.in}
+\and
+\IEEEauthorblockN{M L Varshitha}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering}\\
+\textit{RV College of Engineering}\\
+Bengaluru, India\\
+mkvarshitha.cs23@rvce.edu.in}
+\linebreakand
+\IEEEauthorblockN{Mohan Karthik}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering}\\
+\textit{RV College of Engineering}\\
+Bengaluru, India\\
+mohankarthik@rvce.edu.in}
+\and
+\IEEEauthorblockN{Minal Moharir}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering}\\
+\textit{RV College of Engineering}\\
+Bengaluru, India\\
+minalmoharir@rvce.edu.in}
 }
 
 \maketitle
