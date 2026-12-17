@@ -17,6 +17,7 @@ analysis/analyze.py           tables (CSV + Markdown) and figures for the paper
 config/                       experiment settings and GPU peak numbers
 setup/                        OpenACC compiler install script, environment check
 notebooks/kaggle_run.ipynb    runs everything on Kaggle, top to bottom
+frontend/                     web dashboard (npm run dev) with demo data and a loader for real results
 paper/                        2-page IEEE draft for the HiPC Student Research Symposium
 ```
 
@@ -46,6 +47,12 @@ Every version, whether expert or LLM-written, implements one function with a fix
 - **feedback**: continues each plain conversation for 3 rounds, telling the model what happened: the compiler error, the wrong-answer error size, or (if correct) its time, its share of peak bandwidth and FLOP/s, and Nsight Compute metrics (DRAM throughput, occupancy, load coalescing, active threads per warp). The model is never shown the expert's time.
 
 All prompts are saved next to the replies (`runs/<name>/gen/.../*.prompt.json`) for the paper's appendix.
+
+## Dashboard
+
+`frontend/` holds a web dashboard for presenting the project. With Node.js installed:
+`cd frontend && npm install && npm run dev`. It shows clearly labelled demo data
+until you load real results. See `frontend/README.md`.
 
 ## Running it on Kaggle (recommended)
 
