@@ -28,5 +28,5 @@ def _spmv(y, row_ptr, col_idx, vals, x, rows):
 
 
 def run(y, row_ptr, col_idx, vals, x, rows, cols, nnz):
-    blocks = (rows * VW + THREADS - 1) // THREADS
+    blocks = int((int(rows) * VW + THREADS - 1) // THREADS)
     _spmv[blocks, THREADS](y, row_ptr, col_idx, vals, x, rows)
