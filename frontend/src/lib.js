@@ -58,15 +58,20 @@ export const fmt = (x, d = 2) => x == null || !isFinite(x) ? '–' :
   Number(x).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d })
 export const pct = x => x == null || !isFinite(x) ? '–' : `${Math.round(x)}%`
 
+// A failure caused by the notebook's Python packages, not by the model's code.
+export function isEnvError(r) {
+  return !!r && r.build_ok && !r.run_ok && /cuda-bindings|cuda\.core|ModuleNotFoundError: No module named 'numba/.test(String(r.run_log || ''))
+}
 export function status(r) {
   if (!r) return 'none'
   if (!r.build_ok) return 'compile'
+  if (isEnvError(r)) return 'env'
   if (!r.run_ok) return 'runtime'
   if (!r.correct) return 'wrong'
   if (r.speed_ratio != null && r.speed_ratio < 0.5) return 'slow'
   return 'ok'
 }
-export const STATUS_TEXT = { ok: 'Correct', slow: 'Correct but slow', wrong: 'Wrong answer', runtime: 'Runtime error', compile: 'Compile error', none: 'No data' }
+export const STATUS_TEXT = { env: 'Not tested (setup error)', ok: 'Correct', slow: 'Correct but slow', wrong: 'Wrong answer', runtime: 'Runtime error', compile: 'Compile error', none: 'No data' }
 
 function choose(n, k) { if (k < 0 || k > n) return 0; let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r }
 export function passAtK(n, c, k) { if (n - c < k) return 1; return 1 - choose(n - c, k) / choose(n, k) }
@@ -155,6 +160,7 @@ export function parseJSONL(t) {
 }
 
 export function autoCause(r) {
+  if (isEnvError(r)) return 'environment: Numba could not start (Python package conflict on the notebook, cuda-bindings too old). The model\'s code was never run.'
   if (!r.build_ok) return 'compile: ' + (String(r.build_log || '').split('\n').find(l => /error/i.test(l)) || 'unknown').trim().slice(0, 160)
   if (!r.run_ok) return 'runtime: ' + String(r.run_log || 'unknown').trim().split('\n').pop().slice(0, 160)
   if (!r.correct) return 'wrong result'

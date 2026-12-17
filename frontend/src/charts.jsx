@@ -43,7 +43,7 @@ export function SpeedStrip({ rows }) {
                 <title>{`${k.name} · ${r.backend} · sample ${r.sample}: ${fmt(r.speed_ratio)}×`}</title></circle>
             })}
             {med != null && <g><line x1={X(med)} x2={X(med)} y1={y - 18} y2={y + 18} stroke="var(--ink)" strokeWidth="3" />
-              <text x={X(med) + 6} y={y - 12} fontSize="11" fontWeight="700" fill="var(--ink)">{fmt(med)}×</text></g>}
+              <text x={X(med) + 6} y={y - 12} fontSize="11" fontWeight="700" fill="var(--ink)">{med < 0.05 ? `${fmt(med, 4)}× (off the scale)` : `${fmt(med)}×`}</text></g>}
           </g>
         })}
       </svg>
@@ -52,10 +52,10 @@ export function SpeedStrip({ rows }) {
 }
 
 // Lines over feedback rounds 0..3, one per backend.
-export function RoundLines({ series, yMax, yFmt, label }) {
+export function RoundLines({ series, yMax, yFmt, label, rounds = 3 }) {
   const [ref, W] = useWidth(260)
   const H = 230, m = { l: 48, r: 70, t: 14, b: 34 }
-  const X = i => m.l + i / 3 * (W - m.l - m.r)
+  const X = i => m.l + i / Math.max(1, rounds) * (W - m.l - m.r)
   const Y = v => H - m.b - v / yMax * (H - m.t - m.b)
   const yt = [0, yMax / 2, yMax]
   return (
@@ -63,7 +63,7 @@ export function RoundLines({ series, yMax, yFmt, label }) {
       <svg className="chart" width={W} height={H} role="img" aria-label={label}>
         {yt.map(t => <g key={t}><line x1={m.l} x2={W - m.r} y1={Y(t)} y2={Y(t)} stroke="var(--line)" />
           <text x={m.l - 6} y={Y(t) + 4} fontSize="12" textAnchor="end" fill="var(--soft)">{yFmt(t)}</text></g>)}
-        {[0, 1, 2, 3].map(i => <text key={i} x={X(i)} y={H - 12} fontSize="12" textAnchor="middle" fill="var(--soft)">{i === 0 ? 'plain' : `round ${i}`}</text>)}
+        {Array.from({ length: rounds + 1 }, (_, i) => i).map(i => <text key={i} x={X(i)} y={H - 12} fontSize="12" textAnchor="middle" fill="var(--soft)">{i === 0 ? 'plain' : `round ${i}`}</text>)}
         {(() => { const ys = series.map((s, i) => [i, Y(s.values[s.values.length - 1] ?? 0)]).sort((a, b) => a[1] - b[1]); for (let j = 1; j < ys.length; j++) ys[j][1] = Math.max(ys[j][1], ys[j - 1][1] + 14); series.forEach((s, i) => { s.ly = ys.find(y => y[0] === i)[1] }); return null })()}
         {series.map(s => {
           const pts = s.values.map((v, i) => [X(i), Y(v ?? 0)])
