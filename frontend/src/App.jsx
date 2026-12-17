@@ -5,9 +5,10 @@ import {
   versions, bestSoFar, passAt1, attachExpert, aiOf, parseCSV, parseJSONL, autoCause, peaksFor,
 } from './lib.js'
 import { SpeedStrip, RoundLines, Roofline } from './charts.jsx'
+import RealT4 from './RealT4.jsx'
 
 const TABS = [
-  ['overview', 'Overview'], ['explorer', 'Run explorer'], ['roofline', 'Roofline'],
+  ['real', 'Real T4 results'], ['overview', 'Overview'], ['explorer', 'Run explorer'], ['roofline', 'Roofline'],
   ['failures', 'Failures'], ['kernels', 'Kernels & code'], ['pipeline', 'Pipeline check'], ['data', 'Load real data'],
 ]
 const store = {
@@ -39,7 +40,7 @@ function Logo() {
 export default function App() {
   const [tab, setTab] = useState(() => {
     const h = location.hash.slice(1)
-    return TABS.some(t => t[0] === h) ? h : 'overview'
+    return TABS.some(t => t[0] === h) ? h : 'real'
   })
   useEffect(() => {
     const f = () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) setTab(h) }
@@ -68,9 +69,10 @@ export default function App() {
       </nav>
     </header>
     <main>
-      {tab !== 'pipeline' && tab !== 'kernels' && (data.real
+      {tab !== 'pipeline' && tab !== 'kernels' && tab !== 'real' && (data.real
         ? <div className="banner real"><span className="pill">Your data</span><span>Showing {data.rows.length} LLM rows and {data.expert.length} expert rows from {data.files.join(', ')}.</span><span className="spacer" /><button className="b" onClick={() => setUser(null)}>Back to demo data</button></div>
-        : <div className="banner"><span className="pill">Demo data</span><span><b>Synthetic numbers from a mock model, not GPU measurements.</b> They show what the dashboard will display. Load your real results in <a href="#data" onClick={e => { e.preventDefault(); go('data') }}>Load real data</a>.</span></div>)}
+        : <div className="banner"><span className="pill">Demo data</span><span><b>Synthetic AI results from a mock model, not GPU measurements.</b> They show what the dashboard will display once AI-written code is timed. Real expert timings are under Real T4 results. Load your real results in <a href="#data" onClick={e => { e.preventDefault(); go('data') }}>Load real data</a>.</span></div>)}
+      {tab === 'real' && <RealT4 data={data} />}
       {tab === 'overview' && <Overview data={data} go={go} />}
       {tab === 'explorer' && <Explorer data={data} />}
       {tab === 'roofline' && <RoofView data={data} />}
@@ -79,7 +81,7 @@ export default function App() {
       {tab === 'pipeline' && <PipelineCheck data={data} />}
       {tab === 'data' && <LoadData data={data} setUser={setUser} go={go} />}
     </main>
-    <footer>Code: kernels/, harness/, llm/, analysis/ in this repository. Demo numbers come from frontend/scripts/make_demo_data.py (seeded, synthetic). Real numbers come only from files you load.</footer>
+    <footer>Code: kernels/, harness/, llm/, analysis/ in this repository. Real T4 results: results/kaggle_t4_2026-12-17/. AI results in the other tabs are demo numbers from frontend/scripts/make_demo_data.py (seeded, synthetic) until you load your own files.</footer>
   </>
 }
 
