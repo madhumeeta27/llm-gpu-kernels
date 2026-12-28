@@ -1,0 +1,126 @@
+/* Make space for the dedicated demonstration next to the two lab views. */
+@media (min-width: 961px) {
+  .site-header nav { gap: clamp(10px, 1.22vw, 23px) }
+  .site-header .nav-actions .outline-btn span { display: none }
+  .site-header .nav-actions .outline-btn { padding: 10px }
+}
+@media (min-width: 961px) and (max-width: 1230px) {
+  .site-header nav > button svg { display: none }
+  .site-header nav button { font-size: 13px }
+}
+body:has(.demo-focus) { overflow: hidden }
+main:has(.demo-view) { padding-top: 21px }
+.demo-view { --gap: 16px }
+.demo-view .lab { --pad: 18px; --gap: 16px }
+.demo-focus { position: fixed; inset: 0; z-index: 12; overflow: auto; background: var(--land); padding: 14px 2vw 28px }
+.demo-toolbar, .demo-guide, .demo-controls, .demo-device, .demo-reading h2, .demo-caption { display: flex; align-items: center; gap: 10px }
+.demo-toolbar, .demo-guide { justify-content: space-between; flex-wrap: wrap }
+.demo-toolbar { margin-bottom: 15px }
+.demo-toolbar h1 { margin: 0; font-size: clamp(23px, 2.13vw, 30px); letter-spacing: -.045em }
+.demo-device { font-size: 12px; color: var(--soft); gap: 7px; margin-top: 5px }
+.demo-device i, .demo-camera::before { content: ''; width: 7px; height: 7px; background: #0ca487; border-radius: 50% }
+.demo-controls { flex-wrap: wrap; gap: 8px }
+.demo-controls > * { min-height: 40px }
+.demo-controls .btn-sub { padding: 9px 11px }
+.demo-controls button:disabled, .demo-controls select:disabled { cursor: default; opacity: .72 }
+.demo-controls .demo-run { min-width: 136px; font-size: 14px }
+.demo-controls .stop { background: #b42751 }
+.demo-controls .stop:hover { background: #942044 }
+.demo-view .kernel-picker { margin: 0 }
+.demo-view .kernel-picker button { padding-block: 10px }
+.demo-view .live-fields:disabled .kernel-picker button { opacity: 1 }
+.demo-guide { color: var(--soft); font-size: 12px; margin: 13px 2px; gap: 3px }
+.demo-guide b { color: var(--ink); font-size: 14px; letter-spacing: -.015em }
+.demo-model { display: grid; grid-template-columns: minmax(0,1fr) clamp(358px,30%,440px); grid-template-areas: "stage side" "track inspect"; gap: var(--gap) }
+.demo-stage { grid-area: stage; display: flex }
+.demo-stage .gpu-stage { width: 100%; min-height: clamp(470px, calc(100vh - 280px), 690px) }
+.demo-focus .demo-stage .gpu-stage { min-height: clamp(470px, calc(100vh - 198px), 885px) }
+.demo-stage .die-window { min-height: 232px }
+.demo-stage .stage .demo-camera { color: #a8b8d6; border-radius: 8px; border: 1px solid #394563; padding: 6px 10px; font-size: 12px }
+.demo-camera::before { background: #65728c }
+.demo-stage .stage .demo-camera[aria-pressed=true] { color: #79f0d6; background: #143637; border-color: #286362 }
+.demo-camera[aria-pressed=true]::before { background: #4fd7b6 }
+.demo-stage .die-key { padding-block: 7px }
+.demo-caption { justify-content: center; flex-wrap: wrap; font-size: 12px; color: #d2def2; padding: 7px 10px 10px; gap: 6px 12px }
+.demo-caption b { color: #fff; font: 500 12px var(--mono) }
+.demo-caption span:first-child { color: #a999ff; font-weight: 600 }
+.demo-caption .demo-issuing { color: #7ee8d2 }
+.demo-compact { display: none }
+.demo-stage .playback { padding-block: 10px }
+.demo-side { grid-area: side; display: flex; flex-direction: column; gap: 14px }
+.demo-side .live-chart { padding: 18px 20px; flex: 1 }
+.demo-side .live-metrics { margin: 15px 0; font-size: 12px }
+.demo-side .live-metrics strong { font-size: 26px }
+.demo-side .live-metrics small { font-size: 12px }
+.demo-side .live-plot { min-height: 80px; margin-bottom: 31px; margin-left: 38px }
+.demo-side .live-vitals { padding-top: 11px; column-gap: 9px }
+.demo-side .live-line { font-size: 11px }
+.demo-side h2 { font-size: 16px }
+.demo-reading { padding: 17px 19px }
+.demo-reading .live-line { color: var(--soft) }
+.demo-reading h2 { color: var(--ink); margin: 0; font-size: 15px; letter-spacing: -.02em; gap: 6px }
+.demo-reading h2 svg, .cuda-numbers div:first-child b { color: var(--accent) }
+.cuda-numbers { display: grid; grid-template-columns: 1.28fr 1fr .82fr; gap: 7px; margin: 14px 0 }
+.cuda-numbers span { font-size: 12px; color: var(--soft) }
+.cuda-numbers b { display: block; font-size: clamp(18px,1.52vw,22px); font-weight: 660; letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--ink) }
+.demo-reading .live-verified { font-size: 12px; gap: 4px }
+.demo-inspect { grid-area: inspect }
+.demo-track { grid-area: track }
+.demo-model .schedule-grid { margin: 0; grid-template-columns: 1fr; gap: 14px }
+.demo-model .dispatch-list { grid-template-columns: repeat(12, 1fr); margin-top: 11px }
+.demo-model .dispatch-key { padding-top: 9px }
+.demo-model .schedule-grid p { margin-top: 6px; font-size: 12px }
+.demo-model .dispatch p:last-child { display: none }
+.demo-model .gpu-inspector { height: 100% }
+.demo-table { margin-top: 16px }
+.demo-table.live-results tbody tr:first-child { background: white }
+.demo-table.live-results tbody tr.demo-current { background: #f5f3ff }
+.demo-note { color: var(--soft); font-size: 13px; margin: 14px 0 0; max-width: none }
+@media (min-width: 961px) and (max-width: 1150px) {
+  .demo-model { grid-template-columns: minmax(0,1fr) 335px }
+  .demo-stage .drill button { padding-inline: 8px }
+  .demo-stage .gpu-stage .stage-head { padding-inline: 12px }
+  .demo-side .live-chart, .demo-reading { padding: 15px }
+  .demo-model .lane-grid { grid-template-columns: repeat(8,1fr) }
+  .demo-model .gpu-inspector { display: flex; gap: 11px }
+  .demo-model .gpu-inspector > * { margin: 0 }
+  .demo-stage .demo-caption { font-size: 11px; gap: 5px 8px }
+}
+@media (max-width: 960px) {
+  .demo-model { grid-template-areas: "stage" "side" "inspect" "track"; grid-template-columns: 1fr }
+  .demo-stage .gpu-stage { min-height: 440px }
+  .demo-controls { flex: 1 1 auto; justify-content: end }
+  .demo-side { display: grid; grid-template-columns: 1fr 1fr }
+  .demo-side .live-metrics { margin: 8px 0 }
+  .demo-side .live-vitals { display: none }
+  .cuda-numbers { margin-block: 18px }
+  .demo-toolbar { gap: 10px }
+  .demo-model .dispatch-list { grid-template-columns: repeat(8, 1fr) }
+  .demo-compact { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; position: sticky; top: 0; z-index: 2; background: var(--land); padding: 6px 0; color: var(--soft); font-size: 11px }
+  .demo-compact b { color: var(--ink); font-variant-numeric: tabular-nums }
+}
+@media (max-width: 800px) {
+  .demo-controls { justify-content: start }
+  .demo-side { grid-template-columns: 1fr; gap: 10px }
+  .demo-view .demo-stage .gpu-stage { min-height: 0 }
+  .demo-stage .die-window { min-height: 195px }
+  .demo-side .live-vitals { display: flex }
+  .demo-side .live-chart { padding: 14px }
+  .demo-side .live-plot { min-height: 86px }
+  .demo-guide { margin-block: 10px }
+}
+@media (max-width: 620px) {
+  .demo-controls { display: grid; grid-template-columns: 1fr 1fr auto }
+  .demo-controls .demo-run { grid-column: span 2 }
+  .demo-controls select:nth-child(2) { grid-column: span 2 }
+  .demo-controls select { width: 100% }
+  .demo-view .kernel-picker { grid-template-columns: repeat(3,1fr) }
+  .demo-view .kernel-picker button { font-size: 12px; padding: 7px 0 }
+  .demo-view .kernel-picker svg { display: none }
+  .demo-stage .die-key { column-gap: 7px }
+  .demo-caption { font-size: 11px }
+  .demo-caption span:last-child { flex-basis: 100%; text-align: center }
+  .demo-stage .gpu-stage .stage-tools { margin-left: 0 }
+  .demo-stage .stage .demo-camera { padding: 4px 8px; font-size: 11px }
+  .demo-stage .stage-head { justify-content: center }
+}

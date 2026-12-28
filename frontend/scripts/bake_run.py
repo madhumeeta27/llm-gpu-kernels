@@ -4,7 +4,7 @@
 
 Writes frontend/src/data/run/: expert.csv, results.jsonl, and gen.json (each
 generated file, the model's full reply and the feedback message it was sent),
-keyed "kernel|backend|style|round". Kaggle paths are made relative to the repo.
+keyed "kernel|backend|style|round|sample". Kaggle paths are made relative to the repo.
 """
 import argparse
 import json
@@ -47,13 +47,16 @@ def main():
         if stem.with_suffix(".txt").exists():
             entry["reply"] = stem.with_suffix(".txt").read_text()
         pj = stem.with_suffix(".prompt.json")
+        if not pj.exists() and r["round"] == 0:
+            # experiment.py writes one shared prompt for all initial samples.
+            pj = stem.parent / "s0_r0.prompt.json"
         if pj.exists():
             msgs = json.loads(pj.read_text())
             users = [m["content"] for m in msgs if m["role"] == "user"]
             entry["prompt"] = users[0] if users else ""
             if r["round"] > 0 and len(users) > 1:
                 entry["feedback"] = users[-1]
-        gen[f'{r["kernel"]}|{r["backend"]}|{r["style"]}|{r["round"]}'] = entry
+        gen[f'{r["kernel"]}|{r["backend"]}|{r["style"]}|{r["round"]}|{r["sample"]}'] = entry
     cfg = json.loads((run / "config.json").read_text()) if (run / "config.json").exists() else {}
     (OUT / "gen.json").write_text(json.dumps({"config": cfg, "files": gen}, indent=1))
     print(f"wrote {len(rows)} rows and {len(gen)} generated files to {OUT}")

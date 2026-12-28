@@ -1,0 +1,5 @@
+# Local CUDA dashboard only. The model and analysis packages are optional.
+numpy>=1.24,<2.3
+fastapi>=0.110,<1
+pydantic>=2.6,<3
+uvicorn>=0.27,<1

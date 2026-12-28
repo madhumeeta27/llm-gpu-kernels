@@ -1,0 +1,115 @@
+.deck {
+  color-scheme: dark; color: white; height: 100dvh; overflow: auto; display: grid; grid-template-rows: auto 1fr auto;
+  background: radial-gradient(ellipse 56% 80% at 75% 46%, #252658 0%, #161d3b80 54%, transparent 98%), #090f20;
+  --edge: clamp(30px,5vw,96px); padding: 0 var(--edge); --mint: #65e5cf; --lilac: #b1a5ff;
+}
+.deck button { display: inline-flex; align-items: center; justify-content: center; padding: 0; gap: 8px; cursor: pointer; font: 560 14px var(--sans); background: none; border: 0; color: #c0cbe1; border-radius: 8px }
+.deck button:hover { color: white; background: #ffffff12 }
+.deck button:focus-visible { outline-color: var(--mint) }
+.deck button:disabled { opacity: .38; cursor: default }
+.deck button svg { width: 18px; height: 18px; flex-shrink: 0 }
+.deck input { cursor: pointer; flex: 1; accent-color: #ae99ff }
+.deck-header, .deck-brand, .deck-options, .deck-footer, .deck-track, .visual-controls, .demo-numbers, .demo-numbers span, .pixel-readout, .deck .timings small { display: flex; align-items: center; gap: 12px }
+.deck-header, .deck-footer { justify-content: space-between; min-height: clamp(68px,10vh,96px); position: relative; z-index: 1 }
+.deck-header { border-bottom: 1px solid #ffffff19 }
+.deck-brand { font-weight: 730; font-size: 21px; letter-spacing: -.04em; gap: 8px }
+.deck-brand svg, .deck-brand b, .deck-options button[aria-pressed=true] { color: var(--lilac) }
+.deck-brand b { margin-left: -3px }
+.deck-options { gap: 8px }
+.deck-options button, .deck .deck-icon { min-width: 40px; min-height: 40px; padding: 0 9px }
+.deck-options button:last-child, .deck .deck-icon { border: 1px solid #ffffff29 }
+.deck-menu, .deck-notice { position: absolute; top: 85%; right: 0; display: grid; background: #18223c; border: 1px solid #394569; padding: 8px; border-radius: 12px; box-shadow: 0 20px 90px #050819bf }
+.deck-menu button { justify-content: flex-start; padding: 12px 20px; gap: 16px }
+.deck-menu span { color: var(--lilac); font: 13px var(--mono) }
+.deck-menu button[aria-current], .deck .deck-notice { background: #2c3557; color: white }
+.deck .deck-notice { padding: 12px }
+.slide { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: 4vw; margin: auto; width: 100%; max-width: 1770px; padding: 22px 0; animation: slide-in .35s ease-out both }
+@keyframes slide-in { from { opacity: 0; transform: translateY(9px) } }
+.slide-topic { font: 500 clamp(12px,1.04vw,18px) var(--mono); color: var(--mint); letter-spacing: .1em; text-transform: uppercase; display: flex; align-items: center; gap: 14px }
+.slide-topic::before { content: ''; background: var(--mint); width: 30px; height: 2px }
+.slide h1 { font-size: clamp(42px,min(5.25vw,9vh),106px); font-weight: 660; line-height: 1.02; letter-spacing: -.06em; margin: 2.4vh 0 }
+.intro h1 { font-size: clamp(60px,min(7.35vw,13vh),152px); background: linear-gradient(112deg, white 20%, #aca2ff 76%); background-clip: text; color: transparent; padding-bottom: .13em; margin-bottom: calc(2.4vh - .13em) }
+.slide-copy p { font-size: clamp(16px,min(1.5vw,2.95vh),27px); line-height: 1.55; max-width: 39ch; color: #c6d0e5; margin: 0 }
+.slide-caption { margin-top: clamp(20px,4vh,50px); border-left: 3px solid #9483ff; padding-left: 18px; color: #aab9d4; font-size: clamp(14px,1.12vw,21px); max-width: 48ch }
+.slide-caption b { display: block; font-size: 1.16em; color: white; margin-bottom: 4px; font-weight: 600; letter-spacing: -.02em }
+.deck .demo-link { margin-top: 3vh; color: var(--mint); font-size: clamp(14px,1.13vw,22px) }
+.slide-visual { display: grid; position: relative; align-items: center; justify-items: stretch }
+.slide-visual::before { content: ''; z-index: -1; position: absolute; inset: -3% -4%; background: radial-gradient(#92b8ff44 .8px, transparent 1px) 0 0 / 20px 20px; mask-image: radial-gradient(ellipse,#000 25%,transparent 75%) }
+.visual-controls { margin: 18px auto 0; justify-content: center; color: #b9c9df; font-size: 14px; gap: 9px }
+.deck .seg { background: #111a32; border: 1px solid #35405f; gap: 3px }
+.deck .seg button { padding: 8px 12px; font-size: 13px; color: #c4d1ee }
+.deck .seg button[aria-pressed=true] { background: #5544b3; color: white }
+.mesh canvas { display: block; width: 100%; height: min(62vh,51vw); object-fit: contain; filter: drop-shadow(0 16px 24px #0008315c) }
+.mesh .visual-controls { margin-top: -1.5vh; position: relative }
+.pixels { width: 100%; display: block; overflow: visible }
+.raster-demo { width: min(100%,64vh); margin: auto }
+.raster-demo .pixels { cursor: crosshair }
+.mapping { width: min(100%,57vh) }
+.coordinates, .mapping-calc { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: clamp(12px,1.1vw,18px); margin-top: 14px; text-align: center; color: #b6c4e1 }
+.coordinates b { color: var(--mint); font: 500 1.1em var(--mono); display: block }
+.mapping-calc { font-family: var(--mono); justify-content: center; color: #e1e7ff }
+.pixel-readout { margin-top: 15px; color: #d8e5ff; font: 500 14px var(--mono); gap: 10px }
+.pixel-readout i { width: 16px; height: 16px; border-radius: 4px }
+.race-pair { display: grid; gap: clamp(12px,2vw,44px); grid-template-columns: repeat(2,1fr); margin-bottom: 4vh }
+.race-pair h3, .deck .timings h3 { display: flex; align-items: baseline; justify-content: space-between; font-size: clamp(18px,1.7vw,32px); letter-spacing: -.03em; margin-bottom: 18px; flex-wrap: wrap; gap: 6px }
+.race-pair h3 span, .race-pair p, .deck .timings h3 span, .race small, .deck .timings small { font-size: clamp(13px,1.15vw,20px); color: #a5b8d4; font-weight: 460; letter-spacing: 0 }
+.race-pair p { margin: 14px 0 2px }
+.race-pair strong { font-size: clamp(20px,2vw,40px); color: var(--lilac); font-weight: 610; letter-spacing: -.04em }
+.race-pair > div:last-child strong, .demo-numbers strong { color: var(--mint) }
+.race small { display: block; text-align: center; margin-top: 14px }
+.demo-numbers, .demo-title { font-size: clamp(16px,1.4vw,25px); font-weight: 550; letter-spacing: -.02em }
+.demo-numbers { justify-content: space-between; color: #d2dcf1 }
+.demo-numbers span { font: 500 1.4em var(--mono) }
+.demo-title { color: #d2dcf1; text-align: center }
+.kernel-demo .viewport { height: 43vh; min-height: 250px }
+.deck .timings { background: #111a30c9; border: 1px solid #354364; padding: clamp(20px,3vw,48px); border-radius: 20px }
+.deck .timings > div { margin: 4vh 0 }
+.deck .timings > div > div:first-child { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: clamp(15px,1.35vw,25px) }
+.deck .timings b { font-weight: 550 }
+.deck .timings span { font-family: var(--mono) }
+.deck .timings h3 span { font-family: var(--sans) }
+.time-track, .time-track i { border-radius: 6px; height: clamp(15px,2.75vh,38px); display: block; background: #ffffff13 }
+.time-track i { background: #9184f4 }
+.deck .timings > div:first-of-type i { background: var(--mint) }
+.deck .timings small svg { color: var(--mint) }
+.deck-footer { border-top: 1px solid #ffffff19; min-height: clamp(76px,12vh,115px) }
+.deck-count { font: 500 16px var(--mono) }
+.deck-count span { color: #95a4c0 }
+.deck-track { gap: 6px; flex: 1; margin-inline: 2vw; margin-right: auto; max-width: 32vw }
+.deck-track button { flex: 1; height: 34px; position: relative }
+.deck-track button::before { content: ''; height: 4px; width: 100%; border-radius: 4px; background: #303959 }
+.deck-track .seen::before { background: #6959c9 }
+.deck-track button[aria-current]::before { background: #b4a6ff }
+.deck .deck-next { background: #7257e7; color: white; padding: 12px 22px; min-width: 116px }
+.deck .deck-next:hover { background: #8369fa }
+@media(max-width: 950px) {
+  .deck { --edge: 3.5vw }
+  .slide { gap: 3vw }
+  .deck .seg button { padding: 8px; font-size: 12px }
+  .visual-controls { flex-wrap: wrap }
+}
+@media(max-width: 760px) and (orientation: portrait), (max-width: 640px) {
+  .deck { --edge: 19px }
+  .deck-header { min-height: 62px }
+  .deck-brand { font-size: 17px; white-space: nowrap }
+  .deck-options button span { display: none }
+  .deck-options { gap: 2px }
+  .deck-options button { font-size: 12px; min-width: 31px; padding: 0 5px }
+  .deck-options button:last-child { border: none }
+  .slide { grid-template-columns: 1fr; padding: 22px 0; gap: 25px }
+  .slide h1 { font-size: 38px; margin: 14px 0 }
+  .intro h1 { font-size: clamp(46px,13.5vw,74px) }
+  .slide-topic { font-size: 11px }
+  .slide-copy p { font-size: 15px; max-width: unset }
+  .slide-caption { margin-top: 16px; font-size: 13px; max-width: none; padding-left: 12px }
+  .mesh canvas { height: min(37vh,84vw) }
+  .kernel-demo .viewport, .kernel-demo .viewport.narrow:has(.cell) { min-height: 210px; height: min(31vh, 76vw) }
+  .deck .demo-link { margin-top: 14px }
+  .deck-footer { min-height: 66px; gap: 8px }
+  .deck-count { font-size: 12px }
+  .deck .deck-next { min-width: 96px; padding: 12px }
+  .deck-track { gap: 3px }
+  .visual-controls input { min-width: 45px }
+  .pixel-readout { font-size: 12px }
+}
+@media (prefers-reduced-motion: reduce) { .slide { animation: none; isolation: isolate } }

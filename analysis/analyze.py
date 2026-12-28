@@ -30,6 +30,12 @@ def pass_at_k(n, c, k):
     return 1.0 - math.prod((n - c - i) / (n - i) for i in range(k))
 
 
+def is_setup_error(row):
+    log = str(row.get("run_log", ""))
+    return (row["backend"] == "numba" and row["build_ok"] and not row["run_ok"]
+            and any(s in log for s in ("cuda-bindings", "cuda.core", "No module named 'numba")))
+
+
 def load(expert_csv, run_files):
     ex = pd.read_csv(expert_csv)
     ex["gpu"] = ex["gpu"].astype(object).fillna("unknown")
@@ -52,7 +58,9 @@ def load(expert_csv, run_files):
 def final_versions(llm):
     """One row per sample and style: round 0 for plain/hint, last round for feedback."""
     fb = llm[llm["style"] == "feedback"]
-    last = fb[fb["round"] == fb["round"].max()] if len(fb) else fb
+    # Different runs and interrupted samples can have different round counts.
+    identity = [c for c in ("run", "model", "gpu", "size", "kernel", "backend", "sample") if c in llm]
+    last = fb.sort_values("round", kind="stable").drop_duplicates(identity, keep="last")
     return pd.concat([llm[llm["style"] != "feedback"], last])
 
 
@@ -61,10 +69,12 @@ def correctness_table(llm, k_values=(1, 5)):
     out = []
     for (model, be, style), g in fin.groupby(["model", "backend", "style"]):
         rec = {"model": model, "backend": be, "style": style, "versions": len(g),
+               "setup_errors": sum(is_setup_error(row) for _, row in g.iterrows()),
                "build_pct": 100 * g["build_ok"].mean(), "correct_pct": 100 * g["correct"].mean()}
         for k in k_values:
             vals = []
-            for _, gk in g.groupby("kernel"):
+            tasks = [col for col in ("gpu", "size", "kernel") if col in g]
+            for _, gk in g.groupby(tasks, dropna=False):
                 n, c = len(gk), int(gk["correct"].sum())
                 if n >= k:
                     vals.append(pass_at_k(n, c, k))
@@ -96,7 +106,7 @@ def feedback_table(llm):
         ever_ok, best = {}, {}
         for r, gr in g.groupby("round"):
             for _, row in gr.iterrows():
-                key = (row["kernel"], row["sample"])
+                key = tuple(row.get(col) for col in ("run", "gpu", "size", "kernel", "sample"))
                 ever_ok[key] = ever_ok.get(key, False) or bool(row["correct"])
                 if not pd.isna(row["speed_ratio"]):
                     best[key] = max(best.get(key, 0.0), row["speed_ratio"])
@@ -120,9 +130,12 @@ def failure_table(llm):
             cause = "compile: " + next((l.strip() for l in log.splitlines() if "error" in l.lower()), "unknown")[:160]
         elif not r["run_ok"]:
             log = str(r.get("run_log", ""))
-            cause = "runtime: " + ("timeout" if "timed out" in log else
-                                   "illegal memory access" if "illegal" in log.lower() else
-                                   next((l.strip() for l in log.splitlines()[::-1] if l.strip()), "unknown")[:160])
+            if is_setup_error(r):
+                cause = "environment: Numba could not start"
+            else:
+                cause = "runtime: " + ("timeout" if "timed out" in log else
+                                       "illegal memory access" if "illegal" in log.lower() else
+                                       next((l.strip() for l in log.splitlines()[::-1] if l.strip()), "unknown")[:160])
         elif not r["correct"]:
             cause = "wrong result"
         elif not pd.isna(r["speed_ratio"]) and r["speed_ratio"] < 0.5:
@@ -140,7 +153,8 @@ def failure_table(llm):
                 tags.append("many launches")
             cause = "slow (<0.5x expert): " + (", ".join(tags) or "see profile")
         if cause:
-            recs.append({"model": r["model"], "kernel": r["kernel"], "backend": r["backend"],
+            recs.append({"run": r.get("run"), "gpu": r.get("gpu"), "size": r.get("size"),
+                         "model": r["model"], "kernel": r["kernel"], "backend": r["backend"],
                          "style": r["style"], "sample": r["sample"], "round": r["round"],
                          "speed_ratio": r["speed_ratio"], "auto_cause": cause, "manual_label": "",
                          "code": r["impl"]})
@@ -243,24 +257,27 @@ def fig_feedback(fbt, path, model):
 def fig_roofline(ex_full, llm, path, model, gpu, bw, tflops):
     """Expert versions (hollow) and each kernel's best LLM version (filled) under the roofline."""
     import matplotlib.pyplot as plt
-    from harness.spec import eval_expr, load_kernel
-    from harness.core import prepare
     fig, ax = plt.subplots(figsize=(3.4, 2.6), dpi=200)
     ai = np.logspace(-2, 3, 200)
     ax.plot(ai, np.minimum(ai * bw, tflops * 1e3), color="#555555", linewidth=1.5)
-    fin = final_versions(llm)
+    fin = final_versions(llm[llm["gpu"] == gpu])
+    ex_full = ex_full[ex_full["gpu"] == gpu]
     for i, b in enumerate(["cuda", "acc", "numba"]):
         for k in ["triad", "dot", "stencil2d", "spmv", "gemm", "nbody"]:
-            spec = load_kernel(k).SPEC
-            sc = prepare(k, "medium")["scalars"]
-            x = eval_expr(spec["flops"], sc) / eval_expr(spec["bytes"], sc)
             e = ex_full[(ex_full["kernel"] == k) & (ex_full["backend"] == b) & (ex_full["variant"] == b)
                         & (ex_full["size"] == "medium") & (ex_full["correct"] == True)]
+            l = fin[(fin["model"] == model) & (fin["kernel"] == k) & (fin["backend"] == b)
+                    & (fin["size"] == "medium") & fin["correct"]]
+            # Both rates use the same kernel time. Their ratio is FLOPs/byte
+            # for the actual workload, without recompiling a CPU reference.
+            rates = pd.concat([e, l])
+            rates = rates[(rates["gbps"] > 0) & (rates["gflops"] > 0)]
+            if rates.empty:
+                continue
+            x = (rates["gflops"] / rates["gbps"]).median()
             if len(e):
                 ax.scatter(x, e["gflops"].median(), s=26, facecolors="none", edgecolors=COLORS[i],
                            marker=MARKERS[i], linewidths=1.2)
-            l = fin[(fin["model"] == model) & (fin["kernel"] == k) & (fin["backend"] == b)
-                    & (fin["size"] == "medium") & fin["correct"]]
             if len(l):
                 ax.scatter(x, l["gflops"].max(), s=22, color=COLORS[i], marker=MARKERS[i], linewidths=0,
                            label=BACKEND_LABEL[b] if k == "triad" else None)
@@ -292,8 +309,10 @@ def main():
                      ("expert", ex)]:
         df.to_csv(out / f"table_{name}.csv", index=False)
     with open(out / "summary.md", "w") as f:
+        f.write("Setup errors count as unsuccessful attempts in end-to-end correctness and pass@k. "
+                "Those attempts provide no evidence about numerical correctness.\n\n")
         for name, df in [("Correctness (final versions)", ct), ("Speed vs expert", st), ("Feedback rounds", fbt)]:
-            f.write(f"## {name}\n\n{df.round(3).to_markdown(index=False) if len(df) else '(no data)'}\n\n")
+            f.write(f"## {name}\n\n{df.to_markdown(index=False, floatfmt='.4g') if len(df) else '(no data)'}\n\n")
 
     from harness.gpuinfo import peaks
     for model in sorted(llm["model"].unique()):
@@ -302,10 +321,12 @@ def main():
         fig_speed(llm, out / f"fig_speed_{tag}.png", model)
         if len(fbt):
             fig_feedback(fbt, out / f"fig_feedback_{tag}.png", model)
-        gpu = llm["gpu"].dropna().iloc[0] if llm["gpu"].notna().any() else None
-        pk = peaks(gpu) if gpu else {"bw_gbs": None}
-        if pk.get("bw_gbs"):
-            fig_roofline(ex_full, llm, out / f"fig_roofline_{tag}.png", model, gpu, pk["bw_gbs"], pk["fp32_tflops"])
+        devices = llm.loc[(llm["model"] == model) & (llm["size"] == "medium"), "gpu"].dropna().unique()
+        for index, gpu in enumerate(devices):
+            pk = peaks(gpu)
+            if pk.get("bw_gbs"):
+                suffix = f"_gpu{index}" if len(devices) > 1 else ""
+                fig_roofline(ex_full, llm, out / f"fig_roofline_{tag}{suffix}.png", model, gpu, pk["bw_gbs"], pk["fp32_tflops"])
     print(f"Wrote tables and figures to {out}")
 
 

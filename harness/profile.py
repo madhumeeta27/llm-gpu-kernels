@@ -34,11 +34,18 @@ def _num(s):
 
 
 def profile(built, kernel, size="medium", timeout=900):
-    if not shutil.which("ncu") or not built.get("build_ok"):
+    ncu = shutil.which("ncu")
+    if not ncu or not built.get("build_ok"):
         return None
+    if ncu.lower().endswith(".bat"):
+        # Windows installs a batch launcher. Invoke the native CLI directly.
+        native = next((pathlib.Path(ncu).parent / "target").glob("windows-*/ncu.exe"), None)
+        if native is None:
+            return None
+        ncu = str(native)
     meta = prepare(kernel, size)
     out_path = pathlib.Path(built["build_dir"]) / f"prof_{size}.bin"
-    wrap = ["ncu", "--csv", "--target-processes", "all", "--metrics", ",".join(METRICS)]
+    wrap = [ncu, "--csv", "--target-processes", "all", "--metrics", ",".join(METRICS)]
     r = _run_exe(built, kernel, size, meta, out_path, reps=1, warmup=0, timeout=timeout, wrap=wrap)
     text = r.get("stdout", "")
     if "ERR_NVGPUCTRPERM" in r["run_log"] or '"ID"' not in text:

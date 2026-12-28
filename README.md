@@ -1,5 +1,9 @@
 # How fast is AI-written GPU code?
 
+**[Quick start for Windows](QUICKSTART.md)** — Run the frontend, Python backend and live 3D demo.
+
+**Project reports for 2026–2027** · [Team PDF](output/pdf/PAGP-Report.pdf) · [Paneesh Y Gowda PDF](output/pdf/PAGP-CS372IA-Paneesh-Y-Gowda.pdf) · [LaTeX sources](output/pdf/PAGP-Report/) · [Overleaf ZIP](output/pdf/PAGP-Report.zip)
+
 A course project (and a paper draft) on one question: when a code LLM ports a serial C kernel to **CUDA**, **OpenACC** or **Numba**, how often is the result correct, how fast is it next to an expert's version, and does feeding the model its own **profiler numbers** close the gap?
 
 Earlier benchmarks such as ParEval-Repo check whether LLM translations build and pass tests. This project also measures **speed** on low-cost GPUs (Kaggle T4 or P100, a laptop GPU) and explains the slowdowns with Nsight Compute metrics.
@@ -17,7 +21,7 @@ analysis/analyze.py           tables (CSV + Markdown) and figures for the paper
 config/                       experiment settings and GPU peak numbers
 setup/                        OpenACC compiler install script, environment check
 notebooks/kaggle_run.ipynb    runs everything on Kaggle, top to bottom
-frontend/                     web dashboard (npm run dev) with the real T4 and AI-run results
+frontend/                     PAGP simulator, measured T4 results and AI-run explorer
 paper/                        2-page IEEE draft for the HiPC Student Research Symposium
 ```
 
@@ -48,11 +52,42 @@ Every version, whether expert or LLM-written, implements one function with a fix
 
 All prompts are saved next to the replies (`runs/<name>/gen/.../*.prompt.json`) for the paper's appendix.
 
-## Dashboard
+## Live GPU dashboard on Windows
 
-`frontend/` holds a web dashboard for presenting the project. With Node.js installed:
-`cd frontend && npm install && npm run dev`. It opens on the real Kaggle
-results (expert timings and the first AI run). See `frontend/README.md`.
+Open PowerShell in the repository root. On a new machine, install Node.js, Python 3.11, an NVIDIA driver with `nvidia-smi`, the CUDA toolkit with `nvcc`, Visual Studio C++ Build Tools and GCC for the serial reference. Install the dashboard dependencies once.
+
+```powershell
+npm.cmd --prefix frontend ci
+py -3.11 -m pip install -r requirements-live.txt
+```
+
+To start both the dashboard and the Python service, run this from the repository root.
+
+```powershell
+py -3.11 -m harness.live
+```
+
+Open [Live GPU](http://127.0.0.1:8765/#live) and keep the terminal open. Select **Matrix multiply**, **Small**, **Repeat selected kernel** and **Run CUDA** for a ten-second demonstration. **Run all six** checks all six implementations at the chosen size. Stop the server with Ctrl+C. The service binds to this computer only. It runs the checked-in `kernels/*/expert/cuda.cu` files and accepts only preset workloads.
+
+For a presentation, open [3D Demo](http://127.0.0.1:8765/#demo). Choose one kernel or **All six**, then select **Run demo**. The guided view moves from the GPU to a block, a warp and a thread while the selected CUDA workload runs. The diagram uses a reduced example of the same algorithm. Its scheduling is illustrative. The adjacent measurements come from local hardware. See [demo controls and limits](frontend/README.md#3d-demo).
+
+The chart samples the whole device about once per second. Other applications can contribute to that load, and a short kernel may finish between samples. CUDA events measure the kernel calls separately. Each result must match the serial C reference within the configured tolerances. Use **Export CSV** before closing the server to keep the session results. [More about timing and controls](frontend/README.md#live-gpu).
+
+## PAGP lab and dashboard
+
+Open the interactive GPU kernel simulator locally with Node.js.
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Try **Matrix multiply** at 8 × 8. Switch the tile from 2 × 2 to 4 × 4, then step through a block with **Values** on. Both settings compute the same matrix. The model counts 512 and 256 global input reads respectively. These are logical reads before caching. Playback speed controls the animation.
+
+The simulator is a numerical teaching model. The separate performance panel uses recorded benchmark data. **T4 results** opens the archived expert runs, **AI results** compares the generated versions with their own baselines, and **Code** displays source from this checkout.
+
+See [the lab guide](frontend/README.md) for the six demonstrations and [the review](REVIEW.md) for reliability issues and test coverage.
 
 ## Running it on Kaggle (recommended)
 
@@ -85,16 +120,17 @@ Useful environment variables: `NVCC_ARCH` (default `native`), `ACC_CC` and `ACC_
 
 `results/analysis/table_failures.csv` lists every failed or slow (< 0.5x expert) version with an automatic first guess (`auto_cause`). Read each one and fill in `manual_label` with one of: *compile error*, *wrong indexing*, *race condition*, *missing synchronization*, *uncoalesced access*, *no data reuse*, *poor reduction*, *too little parallelism*, *other*. The paper reports these manual labels.
 
-## Testing done so far (no GPU)
+## Verification
 
-The project was built on a machine without a GPU. What was checked there:
+The bundled Tesla T4 measurements include an expert archive and a separate AI pilot. In the pilot, eight Numba evaluations failed during setup. The pilot supplied no usable Nsight counters. A local RTX 3050 laptop check passed the six hand-written CUDA and Numba kernels and cuBLAS GEMM at both `test` and `small`. OpenACC and profiler metrics remain unverified locally.
 
-- All six serial references, and the OpenACC versions compiled with GCC in host mode, match the reference.
-- All Numba versions compile to GPU assembly (PTX), and all except spmv were run correctly in Numba's CUDA simulator (the simulator has no warp shuffles; spmv's shuffle logic was checked with a separate emulation).
-- All CUDA versions and the cuBLAS baseline compile with nvcc 12.0 for sm_75 (T4).
-- The full experiment loop ran end to end with a mock model, including a broken first attempt that the feedback round fixed, and the analysis produced all tables and figures.
-
-**Not yet checked: running the CUDA versions on a real GPU, the NVIDIA OpenACC compiler, Nsight Compute on Kaggle, and vLLM on Kaggle.** Step 3 of the notebook checks all four. If something fails there, fix it before the main run.
+```bash
+python -m unittest discover -s tests -v
+python -m analysis.analyze --expert frontend/src/data/run/expert.csv --runs frontend/src/data/run/results.jsonl --out build/pilot-analysis
+cd frontend
+npm test
+npm run build
+```
 
 ## Known limits (say these in the paper)
 

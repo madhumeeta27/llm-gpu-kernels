@@ -1,0 +1,667 @@
+% PAGP project report. Compile main.tex three times with pdfLaTeX.
+% All artwork is stored locally. The front pages use the college template.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[12pt,a4paper]{report}
+\usepackage{graphicx,color,amsmath}
+\graphicspath{{figures/}}
+\newcommand{\reporttitle}{GPU Kernel Simulation and Performance Analysis of AI-Generated Code}
+\newcommand{\course}{Parallel Algorithms and GPU Programming}
+\newcommand{\academicyear}{2026-2027}
+\newcommand{\guide}{Dr. Minal Moharir}
+\newcommand{\hod}{Dr. Shantha Rangaswamy}
+\newcommand{\semester}{7\textsuperscript{th}}
+\newcommand{\studentA}{M L Varshitha}
+\newcommand{\studentB}{Madhumeeta Omprakash}
+\newcommand{\studentC}{Mohan Kartik}
+\newcommand{\usnA}{1RV23CS121}
+\newcommand{\usnB}{1RV23CS125}
+\newcommand{\usnC}{1RV23CS137}
+\newcommand{\college}{RV College of Engineering}
+\newcommand{\regmark}{\raisebox{.46em}{\scalebox{.65}{\textcircled{\scriptsize R}}}}
+\pdfinfo{/Title (\reporttitle) /Author (\studentA, \studentB, \studentC)
+ /Subject (Parallel Algorithms and GPU Programming - RV College of Engineering)}
+\pdfminorversion=5
+\pdfcompresslevel=9
+\setlength{\textwidth}{\dimexpr\paperwidth-2in\relax}
+\setlength{\oddsidemargin}{0pt}
+\setlength{\evensidemargin}{0pt}
+\setlength{\topmargin}{-3bp}
+\setlength{\headheight}{0pt}
+\setlength{\headsep}{0pt}
+\setlength{\textheight}{703bp}
+\setlength{\footskip}{0pt}
+\pagestyle{empty}
+\raggedbottom
+\linespread{1.5}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\definecolor{chaptergray}{gray}{0.5}
+% Page styles 0 front matter, 1 abstract, 2 lists, 3 divider, 4 body.
+\def\styleid{0}
+\newcommand{\framepage}{\linethickness{4bp}\put(54,-787.89){\framebox(487.28,733.89){}}}
+\newcommand{\rulespage}{\put(72,-55.5){\rule{\textwidth}{.7bp}}%
+  \put(72,-786){\rule{\textwidth}{.7bp}}}
+\AddToHook{shipout/foreground}{%
+ \begingroup\setlength{\unitlength}{1bp}\normalfont\normalsize
+ \ifcase\styleid
+  \framepage
+ \or
+  \framepage\put(72,-75){\makebox[\textwidth][r]{\small\thepage}}
+ \or
+  \rulespage\put(72,-801){\makebox[\textwidth]{\thepage}}
+ \or
+  \put(72,-786){\rule{\textwidth}{.7bp}}
+  \put(72,-801){\makebox[\textwidth]{\course\ Report\hfill\academicyear}}
+ \or
+  \rulespage
+  \put(72,-50){\makebox[\textwidth]{\color{red}\reporttitle}}
+  \put(72,-801){\makebox[\textwidth]{\rlap{\college\regmark}\hfill\academicyear\hfill\llap{\thepage}}}
+ \fi\endgroup}
+\newcommand{\place}[2]{\put(72,-#1){\makebox[\textwidth]{#2}}}
+\newcommand{\midline}[1]{\par\noindent\makebox[\linewidth][c]{#1}\par}
+\newcommand{\heading}[1]{\midline{\Large\bfseries #1}}
+\newcommand{\strong}[1]{\par\vspace{9bp}\noindent{\large\bfseries #1}\par\nobreak}
+\newcommand{\para}[1]{\par\vspace{5bp}\noindent\textbf{#1}\enspace\ignorespaces}
+\newcommand{\nav}[2]{\pdfdest name{#1} xyz\pdfoutline goto name{#1}{#2}}
+\newcommand{\jump}[2]{\pdfstartlink attr{/Border [0 0 0]} goto name{#1}#2\pdfendlink}
+\newcommand{\external}[2]{\pdfstartlink attr{/Border [0 0 0]} user{%
+ /Subtype /Link /A << /S /URI /URI (#1) >>}#2\pdfendlink}
+\newcommand{\IndexMajor}[3]{\par\addvspace{9bp}\noindent
+  \makebox[\linewidth][l]{\bfseries\jump{#1}{#2}\hfill\jump{#1}{#3}}\par}
+\newcommand{\IndexLine}[4]{\par\noindent\hspace{1.5em}%
+ \makebox[2.6em][l]{#2}\jump{#1}{#3}\nobreak\dotfill\makebox[2em][r]{\jump{#1}{#4}}\par}
+\makeatletter
+\newcommand{\printindexfile}[1]{\@starttoc{#1}}
+\makeatother
+\newcommand{\major}[2]{\addtocontents{toc}{\protect\IndexMajor{#1}{#2}{\thepage}}}
+\newcommand{\chapterpage}[1]{\clearpage\def\styleid{3}\refstepcounter{chapter}%
+ \nav{chap\thechapter}{Chapter \thechapter. #1}%
+ \major{chap\thechapter}{\thechapter\protect\hspace{1em}#1}%
+ \AddToHookNext{shipout/foreground}{\begingroup\setlength{\unitlength}{1bp}%
+ \place{400}{\hfill{\Huge\bfseries\sffamily\color{chaptergray}Chapter \thechapter}}%
+ \place{445}{\hfill{\Huge\bfseries #1}}\endgroup}\null\newpage
+ \def\styleid{4}%
+ \midline{\Large\bfseries\sffamily\color{chaptergray}CHAPTER \thechapter}%
+ \vspace{11bp}\heading{\MakeUppercase{#1}}\vspace{2bp}}
+\newcommand{\topic}[1]{\par\refstepcounter{section}%
+ \pdfdest name{sec\thesection} xyz
+ \addtocontents{toc}{\protect\IndexLine{sec\thesection}{\thesection}{#1}{\thepage}}%
+ \vspace{5bp}\noindent{\Large\bfseries\thesection\hspace{1em}#1}\par\nobreak}
+\newcommand{\fig}[3]{\par\refstepcounter{figure}\pdfdest name{fig\thefigure} xyz
+ \addtocontents{lof}{\protect\IndexLine{fig\thefigure}{\thefigure}{#2}{\thepage}}%
+ \vspace{10bp}\begingroup\linespread{1}\selectfont
+ \midline{\includegraphics[width=\linewidth]{#1.png}}\vspace{6bp}%
+ \noindent Figure \thefigure: #3\par\endgroup\vspace{8bp}}
+\newenvironment{tab}[3]{\par\refstepcounter{table}\pdfdest name{tab\thetable} xyz
+ \addtocontents{lot}{\protect\IndexLine{tab\thetable}{\thetable}{#1}{\thepage}}%
+ \vspace{9bp}\begingroup\linespread{1.05}\selectfont
+ \midline{Table \thetable: #2}\vspace{5bp}\small\renewcommand{\arraystretch}{1.39}%
+ \centering\begin{tabular}{#3}\hline}%
+ {\hline\end{tabular}\par\endgroup\vspace{9bp}}
+\newcommand{\refentry}[3]{\par\addvspace{7bp}\noindent\hangindent=2.5em%
+ \makebox[2.5em][r]{#1.\enspace}\external{#2}{#3}\par}
+\begin{document}
+% -------------------- Formal pages --------------------
+\nav{title}{Title page}
+\AddToHookNext{shipout/foreground}{\begingroup\setlength{\unitlength}{1bp}
+ \place{147}{\includegraphics[width=\textwidth]{rvce-header.png}}
+ \place{204}{\Huge\bfseries\color{red}GPU Kernel Simulation and}
+ \place{234}{\Huge\bfseries\color{red}Performance Analysis of}
+ \place{264}{\Huge\bfseries\color{red}AI-Generated Code}
+ \place{318}{\resizebox{.96\textwidth}{!}{\Large\itshape\course\ Report (PAGP)}}
+ \place{348}{\Large\bfseries Submitted by,}
+ \place{378}{\large\bfseries\studentA\hfill\usnA}
+ \place{399}{\large\bfseries\studentB\hfill\usnB}
+ \place{420}{\large\bfseries\studentC\hfill\usnC}
+ \place{445}{\normalsize\itshape\semester\ Semester}
+ \place{474}{\Large\bfseries Under the guidance of}
+ \place{508}{\large\bfseries\guide}
+ \place{529}{\large Professor}
+ \place{550}{\large Dept. of CSE}
+ \place{571}{\large\college}
+ \place{654}{\large\bfseries In partial fulfillment of the requirements for the degree of}
+ \place{680}{\large\bfseries Bachelor of Engineering in respective departments}
+ \place{708}{\Large\bfseries\academicyear}
+ \endgroup}
+\null\newpage
+\nav{certificate}{Certificate}
+\begingroup\linespread{1.0}\selectfont
+\heading{\college\regmark, Bengaluru}
+\midline{\large\itshape (Autonomous institution affiliated to VTU, Belagavi)}
+\vspace{7bp}
+\midline{\includegraphics[width=4cm]{rvce-seal.png}}
+\vspace{13bp}
+\heading{\underline{CERTIFICATE}}
+\endgroup
+\vspace{13bp}
+\noindent Certified that the \course\ project work titled \textbf{\textit{\reporttitle}} has been carried out by \textbf{\studentA\ (\usnA)}, \textbf{\studentB\ (\usnB)} and \textbf{\studentC\ (\usnC)}, bona fide \semester\ semester students of \college, Bengaluru, in partial fulfillment of the requirements for the degree of \textbf{Bachelor of Engineering} in their respective departments during the academic year \academicyear.
+\par\vspace{30bp}
+\noindent\makebox[.45\textwidth]{\guide}\hfill\makebox[.45\textwidth]{\hod}\par
+\noindent\makebox[.45\textwidth]{Guide}\hfill\makebox[.45\textwidth]{Head of Department}\par
+\vspace{28bp}
+\begingroup\linespread{1.1}\selectfont\small
+\midline{\textbf{External Viva}}
+\noindent\hspace*{.16\linewidth}Name of Examiners\hfill Signature\hspace*{.11\linewidth}\par
+\vspace{14bp}\noindent\hspace*{.11\linewidth}1.\par
+\vspace{13bp}\noindent\hspace*{.11\linewidth}2.\par
+\endgroup
+\newpage
+\nav{declaration}{Declaration}
+\vspace*{12bp}\heading{\underline{DECLARATION}}\vspace{13bp}
+\noindent We, \textbf{\studentA}, \textbf{\studentB} and \textbf{\studentC}, students of the \semester\ semester B.E.\ at \college, Bengaluru, hereby declare that we have carried out the \course\ project titled \textbf{\reporttitle}. We submit this report in partial fulfillment of the requirements for the award of the degree of \textbf{Bachelor of Engineering} in our respective departments during the academic year \academicyear.
+
+\vspace{19bp}
+\noindent We further declare that the contents of this report have not been submitted previously for the award of a degree or diploma at any other university.
+
+\vspace{19bp}
+\noindent We declare that the intellectual property rights arising from the project carried out at RVCE will belong to \college, Bengaluru, and that we will be among the authors of the work.
+
+\vspace{24bp}
+\noindent Place: Bengaluru\par
+\vspace{9bp}\noindent Date:\par
+\vspace{68bp}
+\begingroup\small
+\noindent\hspace{2.2em}Name\hfill Signature\hspace{1em}\par
+\vspace{5bp}\noindent\makebox[2.2em]{1.\hfill}\studentA\ (\usnA)\par
+\vspace{5bp}\noindent\makebox[2.2em]{2.\hfill}\studentB\ (\usnB)\par
+\vspace{5bp}\noindent\makebox[2.2em]{3.\hfill}\studentC\ (\usnC)\par
+\endgroup
+\newpage
+\nav{acknowledgements}{Acknowledgements}
+\vspace*{12bp}\heading{\underline{ACKNOWLEDGEMENTS}}\vspace{19bp}
+We express our sincere gratitude to our guide, \textbf{\guide}, Professor, Department of Computer Science and Engineering, \college, Bengaluru, for her guidance during our \course\ project. We are grateful for the opportunity to study how the choices made in a parallel program affect its execution on a GPU.
+
+\vspace{14bp}
+We thank \textbf{\hod}, Head of the Department of Computer Science and Engineering, for the academic support extended to us. We also thank the faculty and staff of \textbf{\college}, Bengaluru, for providing a setting in which we could bring together parallel algorithms, experimental evaluation and interactive graphics.
+
+\vspace{14bp}
+We acknowledge the maintainers of the open-source tools and technical documentation used in this project. Their work helped us examine generated programs alongside hand-written implementations and present the behaviour of individual threads, warps and blocks. We thank our classmates and families for their encouragement throughout the project.
+
+\newpage
+\pagenumbering{roman}\def\styleid{1}
+\nav{abstract}{Abstract}\major{abstract}{Abstract}
+\vspace*{24bp}\heading{Abstract}\vspace{32bp}
+A GPU program can return the expected numbers and still launch thousands of times more work than the calculation requires. This project studies that gap by connecting a kernel evaluation framework with an interactive three-dimensional model of GPU execution. Six computations cover vector arithmetic, reduction, a two-dimensional stencil, sparse matrix--vector multiplication, dense matrix multiplication and an all-pairs particle update.
+
+The framework compares each implementation with a serial C reference and records the median device time of repeated executions on an NVIDIA Tesla T4. A pilot study uses Qwen2.5-Coder-7B-Instruct-AWQ to generate CUDA and Numba implementations. Five of the six initial CUDA programs pass the numerical check. Two of these, vector triad and the stencil, run faster than the corresponding hand-written CUDA implementations on the tested inputs. The passing matrix multiplication takes approximately 4.68 seconds against 1.14 milliseconds for the baseline. Inspection reveals an unused grid dimension that repeats every output tile 1,024 times.
+
+The simulator makes the assignment of work visible at four levels, from a group of streaming multiprocessors down to a single thread. A sparse example shows why only three lanes have useful work during a second gather. A graphics example relates the same indexing rules to pixel coverage. Together the measurements and visual examples show how to check a program's output, inspect its launch geometry and identify a performance question that can be tested on hardware.
+
+\newpage
+\def\styleid{2}
+\nav{contents}{Contents}\heading{CONTENTS}\vspace{30bp}
+\printindexfile{toc}
+\newpage
+\nav{figures}{List of Figures}\major{figures}{List of Figures}
+\heading{LIST OF FIGURES}\vspace{32bp}
+\begingroup\setlength{\parskip}{9bp}\printindexfile{lof}\endgroup
+\newpage
+\nav{tables}{List of Tables}\major{tables}{List of Tables}
+\heading{LIST OF TABLES}\vspace{32bp}
+\begingroup\setlength{\parskip}{9bp}\printindexfile{lot}\endgroup
+\clearpage\pagenumbering{arabic}
+
+
+% -------------------- Chapter 1 --------------------
+\chapterpage{Introduction}
+\topic{Introduction}
+Consider two programs that multiply the same pair of square matrices. Both produce an output that agrees with a serial reference. One finishes in just over a millisecond, while the other takes nearly five seconds on the same GPU. A comparison of output values alone gives no indication of the difference. The explanation begins with a simple question. How many threads were assigned to produce each element?
+
+A graphics processing unit (GPU) executes many instances of a program called a kernel. The programmer chooses a grid of thread blocks and uses the indices of each thread to identify its work. A useful mapping gives neighbouring threads access to nearby data, assigns each output a clear owner and limits repeated transfers from memory. A mistake in any of these decisions can outweigh the benefit of using many threads.
+
+This project examines these choices through six kernels and a collection of hand-written and language-model-generated implementations. The evaluation framework supplies identical inputs, compares the output with a serial C program and records device execution times. The interactive laboratory then lets a student follow one block, select a warp and examine the work of a single lane. Its three-dimensional views are drawn from the indexing rules of the hand-written CUDA kernels.
+
+The parallel graphics presentation extends the same reasoning to a triangle on a pixel grid. Each sample has a position, an owner and a test for coverage. Moving between this example and a numerical kernel helps explain which work can proceed independently and where threads need to exchange partial results. The report uses measured timings for performance comparisons and selected execution states to explain how each algorithm divides its work.
+
+\newpage
+\topic{Problem Statement}
+A generated GPU program can fail before launch, return inaccurate values or complete successfully while wasting most of its work. Each outcome calls for a different response. A missing Python dependency requires an environment repair. An incorrect reduction requires a change in the algorithm. A slow matrix product may require a change in the number of blocks launched.
+
+The project investigates how to distinguish these outcomes for a fixed set of parallel computations. The first question is whether a candidate passes the same numerical test as the hand-written implementation. The second is how much time it takes relative to a matching baseline. The third is whether the source code and a visual model can identify the work responsible for a difference. A single revision of each candidate gives an additional opportunity to examine what changes after feedback.
+
+\vspace{7bp}
+\topic{Background Information}
+CUDA groups threads into blocks and divides a block into warps of 32 threads. A streaming multiprocessor (SM) can keep multiple warps resident and issue instructions from ready warps while others wait for data. The set of lanes that participate in a particular operation can vary with the input and the branch taken by each thread [1, 2].
+
+These distinctions matter when assessing generated code. Prior work on code generation measures functional success across programming tasks [3]. Parallel benchmarks add concerns such as the choice of parallel decomposition, the surrounding implementation and the speed achieved by a correct solution [4--6]. A model can reproduce the arithmetic in a loop while assigning that loop to many more threads than required.
+
+The laboratory therefore pairs a numerical test with a view of the assignment of work. The connection is explicit for each kernel. A student can locate the input read by a lane, the intermediate result it keeps and the point at which another thread may safely consume that result.
+
+\newpage
+\topic{Objectives}
+The project has five objectives. Each can be checked using an output of the evaluation framework or a specific interaction in the laboratory.
+
+\strong{1. Establish a common basis for comparison}
+Define each kernel through its inputs, output arrays, scalar parameters and serial reference. Use fixed data and a tolerance suited to the arithmetic so that a different order of floating-point operations does not automatically disqualify a parallel solution.
+
+\strong{2. Measure correct implementations}
+Record compilation, execution and numerical status separately. For successful programs, compare the median execution time with the hand-written implementation using the same device, programming interface and input size. Retain the failed attempts when calculating the success rate.
+
+\strong{3. Examine the effect of feedback}
+Keep the first response and its revision for every task. Determine whether a revision repairs an earlier failure, preserves a valid result or introduces a new error. Report the outcome when the best passing version is retained.
+
+\strong{4. Expose the assignment of parallel work}
+Represent the launch grid, resident blocks, warps and individual lanes in a three-dimensional view. Follow a value through shared memory or a warp reduction and explain why some lanes must wait or skip an operation.
+
+\strong{5. Connect computation with graphics}
+Show how vertices form a triangle mesh and how independent pixel tests cover a triangle. Change the block dimensions while holding one pixel fixed. Verify that its computed colour remains the same even when the block responsible for it changes.
+
+
+% -------------------- Chapter 2 --------------------
+\chapterpage{Solution Design}
+\topic{System Architecture}
+A kernel specification connects the serial program, the competing implementations and the experiment. It describes the arrays and their dimensions, the parameters supplied by the caller and the tolerance used to judge the answer. Figure 2.1 shows how the same information supports measurement and visual explanation.
+
+\fig{architecture}{Architecture of the GPU kernel evaluation laboratory}{The evaluation framework records measured outcomes. The simulator obtains its thread mappings from the hand-written CUDA implementations.}
+
+The serial C program supplies the expected result. The evaluation harness builds a driver for the selected implementation, runs it on the prepared input and saves the output for comparison. Model responses enter through the same interface as the hand-written programs. A result record preserves the status and timing associated with each attempt.
+
+The browser reads the saved records and displays them alongside the source. Its execution model is a separate path through the system. This separation allows a student to replay the indexing and synchronization of a kernel even when the computer running the browser has no CUDA device.
+
+\newpage
+\strong{Decomposition of the six kernels}
+The simplest unit of work in this project is one vector element. Other kernels require several inputs to produce one output, or several threads to contribute to a common result. Table 2.1 identifies the assignment used by each hand-written CUDA implementation. A lane is a thread's position within its warp.
+
+\begin{tab}{Work assignment in the six CUDA kernels}{Work assignment in the hand-written CUDA kernels}{|l|p{4.1cm}|p{6.1cm}|}
+\textbf{Kernel}&\textbf{Work per thread}&\textbf{Cooperation required}\\\hline
+Vector triad & Four adjacent floats\newline per vector step & Independent stores, with a separate check for trailing elements.\\\hline
+Dot product & A local sum of products & Warp shuffles, a shared block sum and a final reduction launch.\\\hline
+2D stencil & Four cells separated by eight rows & A shared tile includes a border of neighbouring cells.\\\hline
+Sparse product & Part of one sparse row & Lanes assigned to the same row combine their partial sums.\\\hline
+Dense product & A \(4\times4\) set of outputs & A block stages portions of both inputs in shared memory.\\\hline
+N-body & One target particle & All threads help load the source particles for their block.\\
+\end{tab}
+
+\strong{Ownership and cooperation}
+A useful way to read the table is to separate the owner of an output from the threads that provide its input. In the triad, the same thread reads both operands and writes the answer. In a sparse product, several lanes read disjoint matrix entries and one lane writes the reduced value. The grouping of lanes by row follows a common strategy for sparse GPU computations [7].
+
+The N-body computation reverses the pattern. Each target has one owner, yet each source particle can contribute to many targets [8]. A thread with no valid target in a partial block may still have a source to load. The simulator represents these responsibilities with separate participation masks.
+
+\newpage
+\topic{System Workflow}
+The pilot begins with a serial function and the interface required by the driver. The model returns a single candidate. The framework saves the response before preparing it for execution, which makes it possible to inspect the original source even if a build fails.
+
+\fig{workflow}{Evaluation and feedback for one generated program}{A candidate follows the numerical check or a failure path. The first outcome supplies feedback for one further attempt.}
+
+\strong{Checking the result}
+If a candidate builds and completes, the harness compares every returned array with the reference. A timing becomes eligible for comparison only when that check passes. A missing package, a compiler error, a failed launch and a numerical mismatch remain separate outcomes. A failed run has no usable speed ratio.
+
+\strong{Revising the candidate}
+After the first attempt, the model receives information about its performance or failure. The revised source is evaluated under the same conditions. The records preserve both attempts, so the analysis can distinguish the success of the revision itself from the success of a policy that keeps an earlier valid program.
+
+\newpage
+\strong{Performance measures}
+Let \(t_e\) be the median time of the hand-written baseline and \(t_g\) that of a passing generated program. For a given kernel, size, device and backend, the relative speed is
+\[
+               S=\frac{t_e}{t_g}.
+\]
+A value of \(S=2\) means the generated version completes in half the baseline time. A value of \(0.5\) means it takes twice as long. A median across valid pairs describes their typical ratio. The count of valid pairs is reported alongside it so that failures remain visible.
+
+\strong{Relating computation to memory traffic}
+The roofline model [9] relates the cost of arithmetic to the cost of moving data. Let \(F\) denote the specified floating-point operation count, \(B\) the estimated bytes transferred and \(t\) the measured time in seconds. The arithmetic intensity \(I\), achieved rate \(P\) and model ceiling are
+\[
+ I=F/B,\qquad P=F/t,\qquad
+ P_{\rm roof}=\min(P_{\rm peak},\,I\,W_{\rm peak}).
+\]
+The project uses a T4 bandwidth of 320 GB/s and a single-precision peak of 8.1 TFLOP/s [10]. The two limits meet at \(8100/320=25.3125\) floating-point operations per byte.
+
+\strong{Worked example for vector triad}
+The update \(a_i=b_i+s\,c_i\) reads two floats and writes one. It performs two floating-point operations for 12 bytes. Its intensity of \(1/6\) places its model ceiling at about 53.33 GFLOP/s. For \(2^{24}\) elements the estimated traffic is 201,326,592 bytes, corresponding to 0.629 ms at peak bandwidth. The medium baseline took 0.831 ms, or approximately 242.35 GB/s.
+
+These estimates depend on the specified byte count. In particular, two sparse entries can reuse a cached vector value. Hardware measurements would be needed to determine the actual traffic that reached device memory.
+
+\newpage
+\topic{Language Model and Prompt Design}
+The generation experiment uses the instruction-tuned Qwen2.5-Coder model [11]. Its AWQ variant uses activation-aware weight quantization [12]. The project serves the model using vLLM [13] and reserves a different device for the evaluation process. Table 2.2 records the configuration of the saved run.
+
+\begin{tab}{Configuration of the code generation pilot}{Configuration of the code generation pilot}{|l|l|}
+\textbf{Setting}&\textbf{Recorded value}\\\hline
+Model & Qwen2.5-Coder-7B-Instruct-AWQ\\
+Serving configuration & vLLM, AWQ, half precision, one model GPU\\
+Device selection & GPU 1 for inference, GPU 0 for evaluation\\
+Maximum context & 8,192 tokens\\
+Maximum response & 3,072 tokens\\
+Sampling & Temperature 0.7, top-\(p\) 0.95, seed 0\\
+Tasks & Six kernels, CUDA and Numba\\
+Attempts & One initial response and one revision per task\\
+Execution limit & 120 seconds per run\\
+\end{tab}
+
+\strong{What the model receives}
+The initial request supplies a serial reference and a required entry point. The implementation must fit the argument order expected by the driver. In the CUDA task, this includes choosing a block shape, calculating a grid and launching the device code. For Numba, the response must also be valid Python. A floating-point literal copied verbatim from C can prevent Python from parsing an otherwise plausible kernel.
+
+\strong{What the comparison can establish}
+The pilot contains one starting sample for each of twelve tasks. Its results describe those particular samples. Repeated independent generations would be needed to estimate how often the model solves a task or how reliably feedback helps. The hand-written OpenACC results provide separate context for the hardware study.
+
+\newpage
+\topic{GPU Execution Model}
+The simulator uses a compact grid so that a student can trace an individual thread without losing sight of the block to which it belongs. Each example uses 256 threads per block. For a two-dimensional block with width \(D_x\), the linear thread number \(t\), warp number \(w\) and lane number \(\ell\) are
+\[
+ t=t_x+D_x t_y,\qquad w=\lfloor t/32\rfloor,\qquad \ell=t\bmod32 .
+\]
+For example, thread \((5,3)\) of a \(32\times8\) stencil block is thread 101. It belongs to warp 3 and occupies lane 5. Consecutive lanes in this case advance across a row of the grid.
+
+\strong{Dispatch and scheduling}
+The display contains four illustrative SMs with one resident block each. Block \(b\) joins the queue for SM \(b\bmod4\). A block contains eight warps. Scheduler \(j\), for \(0\leq j<4\), chooses between warps \(j\) and \(j+4\). It favours the other warp after issuing an operation and can select either member of the pair when only one is ready.
+
+A load places its warp in a waiting state for the next two logical steps. Another ready warp can progress during this interval. When the program reaches a block barrier, each arriving warp waits until all eight have reached the same operation. The scheduler then releases the block.
+
+\strong{Scope of the display}
+The order is deterministic so a student can replay a step and inspect another lane. On a physical GPU, available registers, shared memory, active blocks, instruction dependencies and memory latency affect execution [1, 2]. The display fixes these conditions for teaching. A step represents a selected program operation and has no conversion factor to hardware cycles or milliseconds.
+
+\newpage
+\strong{Worked mapping for matrix multiplication}
+For \(C=AB\), output \(C_{ij}\) is the sum of \(A_{ik}B_{kj}\) over the inner dimension \(k\). The hand-written kernel assigns a \(64\times64\) output tile to a block. Its 256 threads each keep 16 partial sums, accounting for all \(256\times16=4096\) positions in the tile.
+
+For a thread with linear index \(t\), the local rows start at \(4\lfloor t/16\rfloor\) and the local columns are \((t\bmod16)+16j\) for \(0\leq j<4\). Thread 37 therefore owns rows 8 through 11 and columns 5, 21, 37 and 53. Adding the tile origin converts these local coordinates to positions in the output matrix.
+
+The block advances through \(k\) in groups of 16. The two shared arrays contain \(16\times68\) and \(16\times64\) floats, occupying 8,448 bytes. Threads load the next portion of the inputs cooperatively, synchronize and reuse those values for their own accumulators. A further barrier protects the tile while the last readers finish.
+
+\strong{Worked mapping for a dot product}
+A dot product has one output for the entire grid. Each thread first adds its assigned products into a local sum. Within a warp, shuffle operations exchange partial sums at offsets 16, 8, 4, 2 and 1 [14]. Lane zero then holds the warp result. Eight warp leaders store eight values in the block's shared memory.
+
+After a block barrier, the first warp combines these values, using zero for unused positions. The block writes one partial result to device memory. A separate launch with one block combines the results from the grid. The second launch provides a point at which every first-stage block has finished. A barrier inside one block could only coordinate the threads of that block.
+
+In the simulator this distinction is visible in the dispatch order. The final block starts on the first SM only after the last of the four first-stage queues has finished.
+
+
+% -------------------- Chapter 3 --------------------
+\chapterpage{Implementation}
+\topic{Development Environment}
+The project separates work that needs a GPU from work that can run in a browser. The evaluation process uses Python to prepare data, select a toolchain, start a driver and read its output. A React application built with Vite loads the saved results and draws the execution states. A classroom demonstration can therefore use the archived measurements without repeating the experiment.
+
+\strong{Native and Python backends}
+The serial C program is built with a host compiler. For CUDA, the harness invokes \texttt{nvcc} with optimization enabled and an architecture target appropriate for the evaluation device. The matrix multiplication directory also provides a cuBLAS implementation of the same operation [15]. Its timing is retained as a separate library comparison.
+
+The OpenACC implementation expresses parallelism through compiler directives [16]. The harness prefers the NVIDIA compiler when available. The Numba implementation launches kernels from Python [17]. Its runtime, installed packages and launch configuration must all be compatible before a timing is meaningful. Recording the stage at which an error occurs helps distinguish problems in this setup from faults in the numerical code.
+
+\strong{Browser environment}
+The project uses React 18.3.1 and Vite 5.4.11. Canvas drawing routines project the GPU hierarchy and the graphics mesh onto the screen. The selected kernel, playback position, block, warp and lane determine the current view. Moving the camera or changing the selected lane does not require running a new GPU experiment.
+
+The frontend also provides automated tests through the Node.js test runner. These checks can run on a development computer independently of the native toolchain, making them useful when changing the scheduling model or the way result records are paired.
+
+\newpage
+\topic{System Implementation}
+Each kernel has its own directory. The specification describes the interface, while separate source files implement the serial and parallel versions. The harness uses this description to prepare a driver that can call either a reference function or an implementation supplied by the model.
+
+\begin{tab}{Source files and responsibilities}{Main implementation files and their responsibilities}{|p{5.65cm}|p{8.1cm}|}
+\textbf{File or module}&\textbf{Responsibility}\\\hline
+\texttt{kernel.py} and \texttt{ref.c} & Specify the problem, generate input and compute reference values.\\\hline
+\texttt{harness/codegen.py} & Construct the native driver, including data handling and timing.\\\hline
+\texttt{harness/core.py} & Build the implementation, run the driver and compare output arrays.\\\hline
+\texttt{llm/prompts.py}\newline \texttt{llm/experiment.py} & Assemble the request, collect the response and evaluate each attempt.\\\hline
+\texttt{lab/gpu/kernels.js}\newline \texttt{lab/gpu/schedule.js} & Describe phases, evaluate active lanes and order operations.\\\hline
+\texttt{lab/gpu/die.js}\newline \texttt{lab/gpu/thread.js} & Draw the SMs, blocks, warps and the selected thread's work.\\\hline
+\texttt{presentation/graphics.js} & Construct the mesh and compute sample coverage and colour.\\
+\end{tab}
+
+The last three rows use paths relative to \texttt{frontend/src/}. The two files in the first row occur in each kernel directory. This layout keeps a change to one numerical problem local while allowing all six to use the same driver and reporting logic.
+
+\strong{Following one result back to its source}
+The run record identifies the kernel, backend, input size, prompt style, sample and revision. The application uses these fields to locate the saved source and the relevant baseline. The same identifiers let a reviewer recover the initial program after a failed revision and inspect which statement changed.
+
+\newpage
+\topic{Input Preparation and Verification}
+The harness initializes the NumPy generator with seed 20261206 when preparing inputs. It stores the problem dimensions and the input arrays with the corresponding serial output. The generation seed for model sampling is a separate setting. Fixing one does not fix the other.
+
+\begin{tab}{Medium inputs and numerical tolerances}{Medium input sizes and numerical tolerances}{|l|l|c|c|}
+\textbf{Kernel}&\textbf{Problem size}&\textbf{Relative}&\textbf{Absolute}\\\hline
+Vector triad & 16,777,216 elements & \(10^{-5}\)&\(10^{-6}\)\\
+Dot product & 16,777,216 pairs & \(10^{-3}\)&\(10^{-3}\)\\
+2D stencil & \(4,096\times4,096\) cells & \(10^{-5}\)&\(10^{-6}\)\\
+Sparse product & 1,048,576 rows & \(10^{-4}\)&\(10^{-5}\)\\
+Dense product & \(1,024\times1,024\) matrices & \(10^{-3}\)&\(10^{-3}\)\\
+N-body & 16,384 particles & \(10^{-3}\)&\(10^{-4}\)\\
+\end{tab}
+
+\strong{Problem-specific data}
+The sparse matrix uses compressed sparse row (CSR) storage. Its generator samples row lengths from a lognormal distribution, clips them to the range 1 to 512 and sorts the column indices within each row. The medium case contains 15,398,539 stored entries. This distribution gives threads different amounts of work even though the matrix is square.
+
+The stencil averages the four immediate neighbours of each interior cell and copies the boundary. The particle problem uses a time step of 0.01 and a softening term of 0.01 in the squared distance. It updates velocity first, then uses that velocity to advance position. Both returned arrays must pass.
+
+\strong{Numerical acceptance}
+For each finite reference value \(r\) and candidate value \(x\), the comparison uses the condition \(\lvert x-r\rvert\leq a+b\lvert r\rvert\), with absolute tolerance \(a\) and relative tolerance \(b\) from Table 3.2. The absolute term is important near zero. The relative term allows for changes in accumulation order as the magnitude of the result grows.
+
+\newpage
+\topic{Deployment and Dashboard}
+The application opens in the Simulator. The T4 results page loads the archived hand-written measurements. AI results and Run explorer use the separate pilot records. Code, Failures and Roofline provide different ways to investigate an individual result. The Present view contains the graphics examples.
+
+\strong{Reproducing the analysis from the saved files}
+The hand-written measurements are stored in \texttt{t4\_expert.csv} under the frontend data directory. Its \texttt{run/} subdirectory contains \texttt{expert.csv} for the matched pilot baselines, \texttt{results.jsonl} for individual attempts and \texttt{gen.json} for the generation settings and source files. The following procedure uses these files together.
+
+\para{Step 1.} Open AI results and select the initial CUDA attempts. Count how many records pass the build, execution and numerical checks. Open Run explorer to examine a passing matrix product and its matched time.
+\para{Step 2.} Inspect the generated launch dimensions in Code. Compare the output coordinates of two blocks that share the same \(x\) and \(y\) indices but have different \(z\) indices. Use the matrix simulator to identify the tile assigned to a hand-written block.
+\para{Step 3.} Open Failures and select the dot product. Examine the launch error before looking at the reduction itself. Switch to the dot-product simulation to see why a separate final launch is needed.
+
+\strong{Verification of the frontend}
+From the frontend directory, \texttt{npm test} runs the automated checks and \texttt{npm run build} prepares the production site. All 25 frontend checks passed during report preparation. They include checks on the teaching schedules and on matching results across devices, input sizes and runs. The hardware results in Chapter 4 are taken from the saved experiments.
+\addtocontents{toc}{\protect\newpage}
+
+
+% -------------------- Chapter 4 --------------------
+\chapterpage{Results and Discussion}
+\topic{Experimental Setup}
+The repository contains two sets of measurements from NVIDIA Tesla T4 GPUs. The first is a Kaggle archive dated 17 December 2026. It compares hand-written implementations across problem sizes. The second is the model pilot with its own hand-written baselines. Table 4.1 separates the comparisons permitted by each set.
+
+\begin{tab}{Scope of the two T4 experiments}{Scope of the two T4 experiments}{|l|p{5cm}|p{5.4cm}|}
+\textbf{Property}&\textbf{Hand-written archive}&\textbf{Generation pilot}\\\hline
+Inputs & Small, medium and large & Medium only\\\hline
+Implementations & CUDA, OpenACC, Numba\newline and cuBLAS for GEMM & Generated CUDA and Numba, with matched baselines\\\hline
+Repetition & Full run and a second large run in the same session & One initial sample and one feedback round per task\\\hline
+Comparison & Device time and\newline roofline efficiency & Numerical pass rate and relative speed of valid pairs\\
+\end{tab}
+
+\strong{Timing protocol}
+The harness places inputs on the device before the timed region. The pilot uses two warm-up executions followed by ten timed repetitions. It reports the median, which limits the influence of an unusually slow observation. CUDA events measure work on the device [18]. Model inference, compilation and host transfers fall outside the reported kernel times.
+
+\strong{Reading the results}
+All reported times are in milliseconds unless stated otherwise. A dash marks a missing or inapplicable measurement. The next section uses the first large run to compare programming approaches. Section 4.3 switches to the pilot and pairs every generated result with the baseline recorded for that specific experiment.
+
+\newpage
+\topic{Performance Evaluation}
+The large cases use \(2^{26}\) elements for both vector problems, an \(8192^2\) stencil grid, \(2^{21}\) sparse rows, \(2048^2\) matrices and 32,768 particles. Table 4.2 reports the first run. The final column compares hand-written CUDA throughput with the ceiling calculated from the operation and byte counts.
+
+\begin{tab}{Large-input T4 execution times and CUDA efficiency}{Large-input execution times (ms) and CUDA roofline efficiency}{|l|r|r|r|r|r|}
+\textbf{Kernel}&\textbf{CUDA}&\textbf{OpenACC}&\textbf{Numba}&\textbf{cuBLAS}&\textbf{CUDA roof}\\\hline
+Vector triad & 3.305 & 3.079 & 3.853 & --- & 76.1\%\\
+Dot product & 2.204 & 2.110 & 2.236 & --- & 76.1\%\\
+2D stencil & 3.169 & 2.460 & --- & --- & 52.9\%\\
+Sparse product & 9.910 & 10.203 & --- & --- & 12.2\%\\
+Dense product & 8.781 & 30.776 & --- & 3.951 & 24.2\%\\
+N-body & 9.798 & 13.412 & --- & --- & 27.1\%\\
+\end{tab}
+
+OpenACC recorded the shortest time for the triad, dot product and stencil. CUDA led the sparse product and N-body cases. For dense multiplication, cuBLAS took 3.951 ms and reached 4,348.2 GFLOP/s. It completed the same operation about 2.22 times as fast as the hand-written CUDA kernel.
+
+The four absent Numba times arose from a launch configuration error requiring an integer grid. The archive contains no replacement measurements for these entries. The cuBLAS comparison applies only to dense matrix multiplication.
+
+\strong{Variation within the session}
+In the second large run the CUDA triad moved from 3.305 to 3.303 ms. The stencil moved from 3.169 to 3.677 ms, while dense multiplication fell from 8.781 to 7.074 ms and N-body from 9.798 to 7.701 ms. The fastest recorded implementation for each operation stayed the same across the two runs. Two observations per case are insufficient to establish how stable each margin would be across independent sessions.
+
+\newpage
+\topic{Evaluation of AI-Generated Code}
+Five initial CUDA programs passed the medium numerical test. Table 4.3 compares their times with the pilot's CUDA baselines. The hand-written dense product is the baseline for this comparison. The library timing in Table 4.2 belongs to a different input size and experiment.
+
+\begin{tab}{Matched CUDA results for the initial generated code}{Medium CUDA times (ms) and relative speed \(S\)}{|l|r|r|r|}
+\textbf{Kernel}&\textbf{Hand-written}&\textbf{Generated}&\textbf{\(S\)}\\\hline
+Vector triad & 0.830736 & 0.776816 & 1.0694\\
+Dot product & 0.530080 & Launch failed & ---\\
+2D stencil & 0.904560 & 0.574336 & 1.5750\\
+Sparse product & 2.488880 & 4.365808 & 0.5701\\
+Dense product & 1.138624 & 4,675.145508 & 0.000244\\
+N-body & 2.166736 & 6.878336 & 0.3150\\
+\end{tab}
+
+\fig{speed}{Relative speed of the five passing CUDA programs}{Relative speed on a logarithmic scale. Points to the right of \(1\times\) indicate a shorter generated execution time.}
+
+The median ratio of the five passing programs was 0.5701. Two reached at least 80\% of baseline speed, and both exceeded the baseline. The slowest program agreed with the reference to within a maximum absolute error of \(4.77\times10^{-6}\), despite taking about 4,106 times as long.
+
+The initial dot product requested 65,536 floats of dynamic shared memory per block, or 262,144 bytes. Its launch failed. The source also tried to combine values from different blocks through block-local shared storage. Reducing the allocation alone would leave that error in place.
+
+\newpage
+\topic{Discussion}
+Only the dense CUDA product passed after feedback. Its revised time rose from 4,675.15 to 4,861.88 ms. The revised triad and dot product returned incorrect values, the sparse and stencil programs failed to build, and the particle program encountered an illegal memory access.
+
+\begin{tab}{Outcomes of all 24 evaluated attempts}{Outcomes of all 24 attempts, including setup failures}{|l|r|r|r|r|r|}
+\textbf{Attempt}&\textbf{Passed}&\textbf{Setup}&\textbf{Build/syntax}&\textbf{Runtime}&\textbf{Wrong value}\\\hline
+CUDA initial & 5 & 0 & 0 & 1 & 0\\
+CUDA revised & 1 & 0 & 2 & 1 & 2\\
+Numba initial & 0 & 4 & 2 & 0 & 0\\
+Numba revised & 0 & 4 & 2 & 0 & 0\\\hline
+\textbf{Total}&\textbf{6}&\textbf{8}&\textbf{6}&\textbf{2}&\textbf{2}\\
+\end{tab}
+
+Eight Numba attempts encountered a CUDA bindings version conflict. Four others contained invalid Python numeric literals. The pass rate across both backends fell from \(5/12\) to \(1/12\) after revision. Retaining the faster passing attempt for each task would preserve the original five successes.
+
+\strong{Why the matrix product passed}
+The generated program launches \(16\times16\) threads per block. For \(n=1024\), its grid has \(64\times64\times1024\) blocks. Each thread reads \texttt{blockIdx.z} into a variable that the inner loop never uses. The loop still performs the entire dot product and writes to a location determined only by \(x\) and \(y\).
+
+Thus 4,194,304 blocks compete to produce the outputs of just 4,096 distinct block positions. Repeated writes of the same computed value can escape an output comparison. The duplicate work is clear from the source. Measuring its contribution to the slowdown requires a rerun with the redundant dimension removed. The archive has no usable profiler counters to separate this effect from other costs.
+
+
+% -------------------- Chapter 5 --------------------
+\chapterpage{Conclusion and Future Work}
+\topic{Conclusion}
+The most revealing result was the matrix multiplication that returned the expected numbers while assigning 1,024 blocks to each position in the output grid. The arithmetic inside a thread was sufficient to pass the test. The question that exposed the problem was whether a change in the third block index changed any work done by that thread.
+
+The other kernels show why the same question must be interpreted in the context of the algorithm. In the vector triad, independent threads can write consecutive elements directly. In the dot product, many threads deliberately contribute to one result. A correct reduction gives these contributions a defined order of combination. In the sparse product, the number of contributions varies even among rows assigned to the same warp.
+
+\strong{Findings from the pilot}
+Five initial CUDA responses passed on the tested medium inputs. The vector triad and stencil exceeded the matching hand-written CUDA baselines, while the sparse product, dense product and particle update took longer. The revised responses added no new passing task. Preserving a working version therefore mattered more in this pilot than accepting the most recent response.
+
+\strong{Contribution to the laboratory}
+The project's central teaching exercise is to follow one output from the launch geometry to the final store. A learner can pause the simulator, identify participating lanes and predict which thread will write the result. The learner can then examine the code and compare the prediction with the archived evidence.
+
+This approach also clarifies the limits of the evidence. A numerical pass concerns a particular input and tolerance. A device timing measures a particular run. The animation explains one possible order of operations. Each answers a different question about the same program.
+
+\newpage
+\topic{Future Work}
+The immediate priority is to resolve the failures that prevented valid comparisons. The saved source and diagnostic logs make it possible to repeat these cases without first generating a new set of programs.
+
+\strong{Restore the missing comparisons}
+A small reference launch should run on every selected backend before a batch begins. For Numba, the check should record the Python, CUDA bindings and driver versions. The eight blocked pilot cases could then be evaluated using the original source in a compatible environment. A separate rerun of the four missing hand-written cases would complete the large comparison table.
+
+\strong{Expand numerical checks}
+The medium inputs favour regular dimensions. Additional cases should include one fewer and one more element than a vector boundary, matrices whose sides are indivisible by 64 and particle counts that leave a partial final block. The stencil tests should compare edge and interior cells independently. Sparse tests should cover short and long rows within the same warp.
+
+A generated program could also be checked with several input seeds. Recording the failing index, the expected value and the returned value would give more useful feedback than a single pass or fail label. For particle updates, separate errors for position and velocity could reveal an incorrect update order.
+
+\strong{Study feedback over repeated samples}
+Future trials should generate several independent starting programs for each kernel. For each starting program, one branch should receive the saved diagnostic and another should receive a fresh request with the same generation budget. Comparing both branches with the unchanged original would distinguish a useful correction from a change due to resampling.
+
+The study should report how often a failed program becomes correct, how often a correct program regresses and how much time is saved among pairs that remain valid. These outcomes have different implications for selecting a final implementation.
+
+\newpage
+\strong{A controlled experiment for matrix multiplication}
+The unusually slow matrix product makes a useful follow-up experiment because the suspected redundant work can be removed with one change to the launch. The experimental design in Table 5.1 keeps the original implementation available as a control.
+
+\begin{tab}{Proposed controls for the matrix multiplication study}{Proposed controls for a matrix multiplication experiment}{|l|p{5.65cm}|p{5.45cm}|}
+\textbf{Case}&\textbf{Implementation}&\textbf{Question}\\\hline
+A & Archived generated kernel with \(n\) grid planes. & Can the original timing be reproduced on this device?\\\hline
+B & Same kernel and block shape with one grid plane. & How much time is spent repeating identical work?\\\hline
+C & Hand-written tiled kernel using shared memory. & How much of the remaining gap separates B from the tiled implementation?\\\hline
+D & cuBLAS on the same arrays and device. & What time does the vendor library achieve for this size?\\
+\end{tab}
+
+The comparison between A and B changes one variable. The difference between B and C includes changes to data reuse, launch geometry and per-thread work. Those effects would need additional controls before a speed difference could be assigned to a particular optimization.
+
+\strong{Connect the model to measurements}
+For each case, record the grid shape, the number of output stores expected from the source, the numerical error and the distribution of elapsed times. Collect profiler counters separately where access is available. Nsight Compute can help examine memory traffic and scheduler behaviour [19]. The report should retain the profiler configuration alongside the results.
+
+A useful addition to the simulator would be a selectable output element with a count of the blocks that write it. The count would make the duplicated grid planes visible even when every writer produces the same colour or number. This proposed view could be validated by comparing its count with the launch dimensions in Table 5.1.
+
+% -------------------- Chapter 6 --------------------
+\chapterpage{Project Visualization}
+\topic{GPU, Block, Warp and Thread Views}
+Figure 6.1 follows the dot product through the four views of the GPU simulator. Each panel shows a selected state from the repository's renderer. The sequence moves from the blocks assigned to the device to the values exchanged by an individual lane.
+
+\fig{gpu-hierarchy}{Four views of a parallel dot-product reduction}{From four simulated SMs to a single reduction. Teal denotes an issuing operation, violet a ready warp and amber a wait. Blue marks completion and grey indicates masked lanes.}
+
+Select block 0 and warp 0, then follow lane 0. In the first shuffle, the value from lane 16 contributes to lane 0. The next exchange brings in the partial sum from lane 8, which already includes lane 24. Five stages bring contributions from all 32 lanes to one position.
+
+The block view explains why several colours can appear at once. A warp may be waiting for a load while another issues an operation. At a barrier the early arrivals wait for their peers. Disabling \textit{Follow issue} keeps the focus on a chosen warp as its state changes.
+
+\newpage
+\topic{Thread-Level Work in Each Kernel}
+The same thread index has a different meaning in every kernel. Figure 6.2 presents one selected thread from each program using the laboratory's three-dimensional drawing routines.
+
+\fig{kernel-work}{Thread-level work in all six CUDA kernels}{The six thread views show private accumulators, vector elements, warp exchanges, neighbouring cells, row groups and a shared tile of source particles.}
+
+The matrix thread keeps 16 outputs in registers. The triad processes four consecutive values at a time. In the middle row, the dot product exchanges partial sums while the stencil reads four neighbouring cells. In the final row, a sparse lane contributes to one row, whereas a particle thread visits a shared group of sources to update its own target.
+
+\newpage
+\topic{Lane Activity and Boundary Cases}
+In the sparse matrix--vector product, the simulator assigns eight lanes to each row. Warp 0 handles four rows containing 3, 8, 2 and 11 entries. Figure 6.3 shows the lanes that can read a valid entry on the first and second passes.
+
+\fig{sparse-lanes}{Active and masked lanes in a sparse row gather}{The first gather uses 21 lanes. Only three entries remain for the next gather, all in the fourth group.}
+
+On the first pass the active count is \(3+8+2+8=21\). On the second it is \(0+0+0+3=3\). The two passes process 24 entries over 64 potential lane positions, giving 37.5\% participation for these gathers. This fraction describes only the two illustrated operations. The subsequent shuffle combines values within each group of eight.
+
+The hand-written launcher chooses group width from the average row length. The measured medium input averages 14.69 entries per row and uses 16 lanes per group. The smaller example uses eight to show four rows at once.
+
+\strong{A partial particle block}
+With 1,085 particles, four full blocks cover 1,024 targets. The final block has 61 valid targets. Its remaining threads can still help load shared sources and reach barriers. A thread's participation therefore depends on the current operation as well as its index.
+
+\newpage
+\topic{Parallel Graphics Presentation}
+The graphics module illustrates parallel work using a surface mesh and a separate triangle coverage exercise. The mesh has 132 sections along a closed curve and 16 around its cross-section. Splitting each surface patch into two triangles produces \(132\times16\times2=4224\) triangles.
+
+\fig{graphics}{Mesh generation and parallel pixel coverage}{The project renderer draws a trefoil mesh on the left. On the right, a separate triangle is sampled at the centres of a \(16\times12\) pixel grid.}
+
+\strong{A pixel with two different owners}
+The rasterizer evaluates 192 pixel centres. Of these, 63 lie inside the triangle. At zero-based pixel \((9,6)\), the normalized sample is \((9.5/16,6.5/12)\). The three interpolation weights are approximately 0.215, 0.330 and 0.456. Using the unrounded weights gives the colour \(\mathrm{RGB}(187,145,207)\).
+
+With \(4\times4\) blocks this pixel belongs to block \((2,1)\), local thread \((1,2)\). With \(8\times4\) blocks its owner becomes block \((1,1)\), local thread \((1,2)\). Both assignments recover the same pixel centre and hence the same colour.
+
+A single worker needs 192 sample steps. Sixteen ideal workers cover the same samples in twelve batches. This is a count of work assignments under the presentation's assumptions. Actual rendering time also depends on memory access, scheduling and the cost of drawing the result.
+
+
+% -------------------- References --------------------
+\clearpage\def\styleid{2}
+\nav{refs}{References}\major{refs}{References}
+\heading{\color{red}REFERENCES}\vspace{20bp}
+\refentry{1}{https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html}
+{NVIDIA Corporation, ``Programming Model,'' in \textit{CUDA Programming Guide}, sections on thread hierarchy, memory spaces and synchronization.}
+\refentry{2}{https://docs.nvidia.com/cuda/turing-tuning-guide/index.html}
+{NVIDIA Corporation, \textit{Turing Tuning Guide}, sections on instruction scheduling, independent thread scheduling and occupancy.}
+\refentry{3}{https://arxiv.org/abs/2107.03374}
+{M. Chen \textit{et al.}, ``Evaluating Large Language Models Trained on Code,'' arXiv preprint arXiv:2107.03374, 2021.}
+\refentry{4}{https://arxiv.org/abs/2401.12554}
+{D. Nichols \textit{et al.}, ``Can Large Language Models Write Parallel Code?'' arXiv preprint arXiv:2401.12554, 2024.}
+\refentry{5}{https://arxiv.org/abs/2506.20938}
+{J. H. Davis, D. Nichols, I. Khillan and A. Bhatele, ``ParEval-Repo: A Benchmark Suite for Evaluating LLMs with Repository-level HPC Translation Tasks,'' arXiv preprint arXiv:2506.20938, 2025.}
+\refentry{6}{https://arxiv.org/abs/2502.10517}
+{A. Ouyang \textit{et al.}, ``KernelBench: Can LLMs Write Efficient GPU Kernels?'' arXiv preprint arXiv:2502.10517, 2025.}
+\refentry{7}{https://doi.org/10.1145/1654059.1654078}
+{N. Bell and M. Garland, ``Implementing Sparse Matrix-Vector Multiplication on Throughput-Oriented Processors,'' in \textit{Proc. Conference on High Performance Computing Networking, Storage and Analysis (SC '09)}, 2009.}
+\refentry{8}{https://developer.nvidia.com/gpugems/gpugems3/part-v-physics-simulation/chapter-31-fast-n-body-simulation-cuda}
+{L. Nyland, M. Harris and J. Prins, ``Fast N-Body Simulation with CUDA,'' in \textit{GPU Gems 3}, H. Nguyen, Ed., Addison-Wesley, ch. 31, 2007.}
+\refentry{9}{https://doi.org/10.1145/1498765.1498785}
+{S. Williams, A. Waterman and D. Patterson, ``Roofline: An Insightful Visual Performance Model for Multicore Architectures,'' \textit{Communications of the ACM}, vol. 52, no. 4, pp. 65--76, 2009.}
+\refentry{10}{https://www.nvidia.com/en-us/data-center/tesla-t4/}
+{NVIDIA Corporation, \textit{NVIDIA T4 Tensor Core GPU}, technical specifications for single-precision performance and memory bandwidth.}
+
+\newpage\def\styleid{4}
+\refentry{11}{https://arxiv.org/abs/2409.12186}
+{B. Hui \textit{et al.}, ``Qwen2.5-Coder Technical Report,'' arXiv preprint arXiv:2409.12186, 2024.}
+\refentry{12}{https://arxiv.org/abs/2306.00978}
+{J. Lin \textit{et al.}, ``AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration,'' arXiv preprint arXiv:2306.00978, 2023.}
+\refentry{13}{https://arxiv.org/abs/2309.06180}
+{W. Kwon \textit{et al.}, ``Efficient Memory Management for Large Language Model Serving with PagedAttention,'' in \textit{Proc. 29th Symposium on Operating Systems Principles}, 2023, arXiv:2309.06180.}
+\refentry{14}{https://developer.nvidia.com/blog/faster-parallel-reductions-kepler/}
+{J. Luitjens, ``Faster Parallel Reductions on Kepler,'' \textit{NVIDIA Technical Blog}, 2014.}
+\refentry{15}{https://docs.nvidia.com/cuda/cublas/index.html}
+{NVIDIA Corporation, \textit{cuBLAS Library Documentation}, level-3 matrix multiplication interfaces and single-precision GEMM.}
+\refentry{16}{https://www.openacc.org/specification}
+{OpenACC Organization, \textit{The OpenACC Application Programming Interface}, specification for compute constructs and data management.}
+\refentry{17}{https://nvidia.github.io/numba-cuda/user/kernels.html}
+{NVIDIA Corporation, ``Writing CUDA Kernels,'' \textit{Numba CUDA Documentation}, kernel declaration, invocation and thread indexing.}
+\refentry{18}{https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html}
+{NVIDIA Corporation, \textit{CUDA C++ Best Practices Guide}, sections on verification, GPU timing and effective bandwidth.}
+\refentry{19}{https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html}
+{NVIDIA Corporation, \textit{Nsight Compute Profiling Guide}, sections on metric collection, replay and analysis of memory workloads.}
+
+\vspace{13bp}
+\noindent\textbf{Project records.} The experimental values are drawn from the Kaggle T4 archive dated 17 December 2026 and the \texttt{quick-qwen7b} run described in Section 3.4. The figures use the project's kernel specifications, execution model, graphics routines and saved timing records.
+\end{document}

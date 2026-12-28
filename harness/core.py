@@ -45,6 +45,24 @@ def toolchain_status():
     }
 
 
+def _nvcc_host_flags():
+    if os.name != "nt" or shutil.which("cl.exe") or os.environ.get("NVCC_CCBIN"):
+        return []
+    root = os.environ.get("ProgramFiles(x86)")
+    if not root:
+        return []
+    finder = pathlib.Path(root) / "Microsoft Visual Studio/Installer/vswhere.exe"
+    if not finder.is_file():
+        return []
+    result = subprocess.run(
+        [str(finder), "-products", "*", "-latest", "-requires",
+         "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-utf8", "-find",
+         r"VC\Tools\MSVC\*\bin\Hostx64\x64\cl.exe"],
+        capture_output=True, encoding="utf-8")
+    paths = result.stdout.splitlines()
+    return ["-ccbin", str(pathlib.Path(paths[0]).parent)] if paths else []
+
+
 def _link_flags(src):
     m = re.search(r"LINK:\s*([^*\n]+)", src)
     return m.group(1).split() if m else []
@@ -106,7 +124,7 @@ def build(kernel, backend, impl_path, timeout=600):
                     cmd=[sys.executable, "-m", "harness.numba_driver", kernel, str(impl_path)])
         return info
 
-    exe = bdir / "prog"
+    exe = bdir / ("prog.exe" if os.name == "nt" else "prog")
     if backend in ("serial", "acc"):
         drv = bdir / "driver.c"
         drv.write_text(codegen.c_driver(spec, impl_path))
@@ -123,7 +141,7 @@ def build(kernel, backend, impl_path, timeout=600):
         drv.write_text(codegen.cuda_driver(spec, impl_path))
         arch = os.environ.get("NVCC_ARCH", "native")
         cmd = [os.environ.get("NVCC", "nvcc"), "-O3", f"-arch={arch}", "-o", str(exe), str(drv),
-               *_link_flags(src)]
+               *_nvcc_host_flags(), *_link_flags(src)]
     else:
         raise ValueError(backend)
 

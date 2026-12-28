@@ -58,12 +58,12 @@ def main():
                 for variant, path in impls.items():
                     b = core.build(k, be, path)
                     prof = None
-                    if args.profile and b["build_ok"] and be != "serial":
+                    if args.profile and "medium" in sizes and b["build_ok"] and be != "serial":
                         from .profile import profile
                         prof = profile(b, k)
                     for row in core.evaluate(k, be, path, sizes, args.reps, args.warmup, built=b):
                         row["variant"] = variant
-                        row["profile"] = json.dumps(prof) if prof else ""
+                        row["profile"] = json.dumps(prof) if prof and row["size"] == "medium" else ""
                         add_peaks(row, pk)
                         w.writerow(row)
                         f.flush()

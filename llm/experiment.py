@@ -74,7 +74,7 @@ def main():
                 continue
             row.update(run=cfg["name"], model=model_name, style=style, sample=sample, round=rnd,
                        gpu=peaks["name"], reply_chars=len(reply), code_lines=path.read_text().count("\n"),
-                       profile=prof)
+                       profile=prof if row["size"] == cfg["eval_sizes"][-1] else None)
             out.write(json.dumps(row) + "\n")
             out.flush()
             done.add(key)

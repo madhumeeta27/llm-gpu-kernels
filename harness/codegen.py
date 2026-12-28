@@ -88,11 +88,24 @@ def c_driver(spec, impl_path):
         data += f" copyout({copyout})"
     return f"""/* Generated driver. Do not edit. */
 {_COMMON}
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 static double drv_now_ms(void)
 {{
+#ifdef _WIN32
+    LARGE_INTEGER ticks, frequency;
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&ticks);
+    return 1e3 * (double)ticks.QuadPart / frequency.QuadPart;
+#else
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return t.tv_sec * 1e3 + t.tv_nsec * 1e-6;
+#endif
 }}
 
 #include "{impl_path}"

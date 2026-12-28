@@ -9,5 +9,5 @@ copied from the notebook output.
 
 `gbps`, `gflops` and the percentages are computed from each kernel's `bytes` and `flops` formulas and the T4
 spec-sheet peaks (320 GB/s, 8.1 TFLOP/s). `pct_roof` = achieved GFLOP/s / min(peak FLOP/s, intensity x peak bandwidth).
-For spmv the bytes formula counts each x value once, so its real traffic and share of roof are higher than shown.
-No AI-written code has been timed on a GPU yet.
+For SpMV the bytes formula counts one x read per nonzero. Actual memory traffic depends on caching.
+These are expert runs. The separate AI pilot and its matched expert timings are stored in `frontend/src/data/run/`.

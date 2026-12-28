@@ -1,0 +1,73 @@
+gpu,kernel,backend,variant,size,build_ok,run_ok,correct,median_ms,min_ms,gbps,gflops,pct_peak_bw,pct_peak_flops,max_abs_err,max_rel_err,impl,profile,build_log,run_log
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,triad,cuda,cuda,small,True,True,True,0.117104,0.114688,107.45074463724553,17.90845743954092,55.963929498565385,0.3256083170825622,0.0,0.0,kernels/triad/expert/cuda.cu,,(cached),"RESULT {""median_ms"": 0.117104, ""min_ms"": 0.114688, ""max_ms"": 0.120832, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,triad,numba,numba,small,True,True,True,0.18278399854898453,0.17504000663757324,68.84033668093703,11.473389446822837,35.854342021321365,0.20860708085132432,0.0,0.0,kernels/triad/expert/numba.py,,,"RESULT {""median_ms"": 0.18278399854898453, ""min_ms"": 0.17504000663757324, ""max_ms"": 0.22499200701713562, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,dot,cuda,cuda,small,True,True,True,0.08704,0.084704,96.37647058823529,24.094117647058823,50.19607843137255,0.43807486631016046,0.0,0.0,kernels/dot/expert/cuda.cu,,"driver.cu
+tmpxft_0000371c_00000000-11_driver.cudafe1.cpp
+   Creating library build\dot\cuda\22cb20580f5ae972\prog.lib and object build\dot\cuda\22cb20580f5ae972\prog.exp","RESULT {""median_ms"": 0.087040, ""min_ms"": 0.084704, ""max_ms"": 0.179200, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,dot,numba,numba,small,True,True,True,0.34774400293827057,0.187391996383667,24.122940810252004,6.030735202563001,12.564031672006251,0.10964973095569092,3.0517578125e-05,7.751757711060983e-08,kernels/dot/expert/numba.py,,,"RESULT {""median_ms"": 0.34774400293827057, ""min_ms"": 0.187391996383667, ""max_ms"": 0.7086079716682434, ""reps"": 10}
+numba_cuda\numba\cuda\dispatcher.py:748: NumbaPerformanceWarning: [1mGrid size 1 will likely result in GPU under-utilization due to low occupancy.[0m
+  warn(errors.NumbaPerformanceWarning(msg))
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,stencil2d,cuda,cuda,small,True,True,True,0.075776,0.074752,110.7027027027027,55.35135135135135,57.65765765765766,1.0063882063882064,5.960464477539063e-08,2.2478108008657667e-07,kernels/stencil2d/expert/cuda.cu,,"driver.cu
+tmpxft_00005410_00000000-11_driver.cudafe1.cpp
+   Creating library build\stencil2d\cuda\39abdd3dc4eb6a4d\prog.lib and object build\stencil2d\cuda\39abdd3dc4eb6a4d\prog.exp","RESULT {""median_ms"": 0.075776, ""min_ms"": 0.074752, ""max_ms"": 0.076800, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,stencil2d,numba,numba,small,True,True,True,0.20419199764728546,0.12595200538635254,41.08196254825914,20.54098127412957,21.39685549388497,0.37347238680235584,5.960464477539063e-08,2.2478108008657667e-07,kernels/stencil2d/expert/numba.py,,,"RESULT {""median_ms"": 0.20419199764728546, ""min_ms"": 0.12595200538635254, ""max_ms"": 0.347135990858078, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,spmv,cuda,cuda,small,True,True,True,0.101376,0.101152,119.20703125,19.005879103535353,62.086995442708336,0.3455614382460973,9.5367431640625e-07,0.0006771804420235508,kernels/spmv/expert/cuda.cu,,"driver.cu
+tmpxft_00000a78_00000000-11_driver.cudafe1.cpp
+   Creating library build\spmv\cuda\b26532b4b0058698\prog.lib and object build\spmv\cuda\b26532b4b0058698\prog.exp","RESULT {""median_ms"": 0.101376, ""min_ms"": 0.101152, ""max_ms"": 0.106432, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,spmv,numba,numba,small,True,True,True,0.18777599930763245,0.16793599724769592,64.35717048269649,10.260842744036909,33.51935962640442,0.18656077716430744,9.5367431640625e-07,0.0006771804420235508,kernels/spmv/expert/numba.py,,,"RESULT {""median_ms"": 0.18777599930763245, ""min_ms"": 0.16793599724769592, ""max_ms"": 0.21503999829292297, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,gemm,cuda,cuda,small,True,True,True,0.178432,0.16896,17.629842180774745,1504.4131994261118,9.182209469153513,27.352967262292943,0.0,0.0,kernels/gemm/expert/cuda.cu,,"driver.cu
+tmpxft_00008584_00000000-11_driver.cudafe1.cpp
+   Creating library build\gemm\cuda\f0226a2ddd0efbb5\prog.lib and object build\gemm\cuda\f0226a2ddd0efbb5\prog.exp","RESULT {""median_ms"": 0.178432, ""min_ms"": 0.168960, ""max_ms"": 0.219136, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,gemm,cuda,cuda_cublas,small,True,True,True,0.114576,0.111584,27.455383326351072,2342.859377181958,14.29967881580785,42.597443221490146,8.58306884765625e-06,0.12859566903034325,kernels/gemm/expert/cuda_cublas.cu,,"driver.cu
+tmpxft_00002658_00000000-11_driver.cudafe1.cpp
+   Creating library build\gemm\cuda\f0308a93551acd32\prog.lib and object build\gemm\cuda\f0308a93551acd32\prog.exp","RESULT {""median_ms"": 0.114576, ""min_ms"": 0.111584, ""max_ms"": 0.175104, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,gemm,numba,numba,small,True,True,True,0.6142719984054565,0.4546560049057007,5.121066902228596,436.9977089901735,2.667222344910727,7.945412890730427,0.0,0.0,kernels/gemm/expert/numba.py,,,"RESULT {""median_ms"": 0.6142719984054565, ""min_ms"": 0.4546560049057007, ""max_ms"": 0.7157760262489319, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,nbody,cuda,cuda,small,True,True,True,0.156672,0.156352,1.6732026143790848,2141.699346405229,0.8714596949891066,38.93998811645871,5.960464477539063e-08,0.0015284433934186412,kernels/nbody/expert/cuda.cu,,"driver.cu
+tmpxft_00004668_00000000-11_driver.cudafe1.cpp
+   Creating library build\nbody\cuda\8b8330cb20556b93\prog.lib and object build\nbody\cuda\8b8330cb20556b93\prog.exp","RESULT {""median_ms"": 0.156672, ""min_ms"": 0.156352, ""max_ms"": 0.180224, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,nbody,numba,numba,small,True,True,True,0.4801280051469803,0.2744320034980774,0.5459877307505746,698.8642953607356,0.28436860976592426,12.706623552013374,5.960464477539063e-08,0.0017081836183894892,kernels/nbody/expert/numba.py,,,"RESULT {""median_ms"": 0.4801280051469803, ""min_ms"": 0.2744320034980774, ""max_ms"": 0.49561598896980286, ""reps"": 10}
+numba_cuda\numba\cuda\dispatcher.py:748: NumbaPerformanceWarning: [1mGrid size 16 will likely result in GPU under-utilization due to low occupancy.[0m
+  warn(errors.NumbaPerformanceWarning(msg))
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,triad,cuda,cuda,small,True,True,True,0.128944,0.127872,97.58431567191958,16.2640526119866,50.825164412458115,0.29571004749066543,0.0,0.0,kernels/triad/expert/cuda.cu,,(cached),"RESULT {""median_ms"": 0.128944, ""min_ms"": 0.127872, ""max_ms"": 0.161536, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,triad,numba,numba,small,True,True,True,0.5391359925270081,0.1085439994931221,23.339031662534865,3.889838610422477,12.155745657570241,0.07072433837131777,0.0,0.0,kernels/triad/expert/numba.py,,,"RESULT {""median_ms"": 0.5391359925270081, ""min_ms"": 0.1085439994931221, ""max_ms"": 0.6122239828109741, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,dot,cuda,cuda,small,True,True,True,0.077696,0.0768,107.96705107084021,26.991762767710053,56.23283909939594,0.49075932304927367,0.0,0.0,kernels/dot/expert/cuda.cu,,(cached),"RESULT {""median_ms"": 0.077696, ""min_ms"": 0.076800, ""max_ms"": 0.107520, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,dot,numba,numba,small,True,True,True,0.19191999733448029,0.14112000167369843,43.708879306517716,10.927219826629429,22.76504130547798,0.19867672412053508,3.0517578125e-05,7.751757711060983e-08,kernels/dot/expert/numba.py,,,"RESULT {""median_ms"": 0.19191999733448029, ""min_ms"": 0.14112000167369843, ""max_ms"": 0.28086400032043457, ""reps"": 10}
+numba_cuda\numba\cuda\dispatcher.py:748: NumbaPerformanceWarning: [1mGrid size 1 will likely result in GPU under-utilization due to low occupancy.[0m
+  warn(errors.NumbaPerformanceWarning(msg))
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,stencil2d,cuda,cuda,small,True,True,True,0.08496,0.082944,98.73596986817326,49.36798493408663,51.424984306340235,0.8975997260743023,5.960464477539063e-08,2.2478108008657667e-07,kernels/stencil2d/expert/cuda.cu,,(cached),"RESULT {""median_ms"": 0.084960, ""min_ms"": 0.082944, ""max_ms"": 0.121856, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,stencil2d,numba,numba,small,True,True,True,0.2287519946694374,0.0870399996638298,36.67119061463103,18.335595307315515,19.09957844512033,0.33337446013300936,5.960464477539063e-08,2.2478108008657667e-07,kernels/stencil2d/expert/numba.py,,,"RESULT {""median_ms"": 0.2287519946694374, ""min_ms"": 0.0870399996638298, ""max_ms"": 0.3614720106124878, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,spmv,cuda,cuda,small,True,True,True,0.103712,0.102176,116.52202252391237,18.57779234804073,60.688553397871026,0.3377780426916496,9.5367431640625e-07,0.0006771804420235508,kernels/spmv/expert/cuda.cu,,(cached),"RESULT {""median_ms"": 0.103712, ""min_ms"": 0.102176, ""max_ms"": 0.121632, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,spmv,numba,numba,small,True,True,True,0.3567519932985306,0.10751999914646149,33.874322293940146,5.4007827179474255,17.642876194760493,0.09819604941722593,9.5367431640625e-07,0.0006771804420235508,kernels/spmv/expert/numba.py,,,"RESULT {""median_ms"": 0.3567519932985306, ""min_ms"": 0.10751999914646149, ""max_ms"": 0.5724160075187683, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,gemm,cuda,cuda,small,True,True,True,0.179104,0.177152,17.563694836519563,1498.7686260496691,9.14775772735394,27.25033865544853,0.0,0.0,kernels/gemm/expert/cuda.cu,,(cached),"RESULT {""median_ms"": 0.179104, ""min_ms"": 0.177152, ""max_ms"": 0.217088, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,gemm,cuda,cuda_cublas,small,True,True,True,0.102384,0.100352,30.724800750117208,2621.8496640100016,16.002500390686045,47.66999389109094,8.58306884765625e-06,0.12859566903034325,kernels/gemm/expert/cuda_cublas.cu,,(cached),"RESULT {""median_ms"": 0.102384, ""min_ms"": 0.100352, ""max_ms"": 0.106496, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,gemm,numba,numba,small,True,True,True,0.66252800822258,0.6184960007667542,4.748067947254503,405.1684648323843,2.4729520558617204,7.366699360588805,0.0,0.0,kernels/gemm/expert/numba.py,,,"RESULT {""median_ms"": 0.66252800822258, ""min_ms"": 0.6184960007667542, ""max_ms"": 0.7485439777374268, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,nbody,cuda,cuda,small,True,True,True,0.156368,0.155648,1.676455540775606,2145.863092192776,0.8731539274872948,39.0156925853232,5.960464477539063e-08,0.0015284433934186412,kernels/nbody/expert/cuda.cu,,(cached),"RESULT {""median_ms"": 0.156368, ""min_ms"": 0.155648, ""max_ms"": 0.159744, ""reps"": 10}
+"
+NVIDIA GeForce RTX 3050 6GB Laptop GPU,nbody,numba,numba,small,True,True,True,0.319487988948822,0.3112959861755371,0.8205128488945862,1050.2564465850703,0.42735044213259693,19.095571756092188,5.960464477539063e-08,0.0017081836183894892,kernels/nbody/expert/numba.py,,,"RESULT {""median_ms"": 0.319487988948822, ""min_ms"": 0.3112959861755371, ""max_ms"": 0.347135990858078, ""reps"": 10}
+numba_cuda\numba\cuda\dispatcher.py:748: NumbaPerformanceWarning: [1mGrid size 16 will likely result in GPU under-utilization due to low occupancy.[0m
+  warn(errors.NumbaPerformanceWarning(msg))
+"

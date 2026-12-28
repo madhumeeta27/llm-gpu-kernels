@@ -32,7 +32,7 @@ export const BACKENDS = [
   { id: 'acc', name: 'OpenACC', color: 'var(--c-acc)' },
   { id: 'numba', name: 'Numba', color: 'var(--c-numba)' },
 ]
-export const BNAME = { cuda: 'CUDA', acc: 'OpenACC', numba: 'Numba', cublas: 'cuBLAS' }
+export const BNAME = { cuda: 'CUDA', acc: 'OpenACC', numba: 'Numba', cuda_cublas: 'cuBLAS', cublas: 'cuBLAS' }
 export const STYLES = [
   { id: 'plain', name: 'Plain' },
   { id: 'hint', name: 'Hint' },
@@ -49,7 +49,7 @@ export const LABELS = ['compile error', 'wrong indexing', 'race condition', 'mis
   'uncoalesced access', 'no data reuse', 'poor reduction', 'too little parallelism', 'other']
 
 export const median = a => {
-  const s = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y)
+  const s = a.filter(x => x != null && isFinite(x)).map(Number).sort((x, y) => x - y)
   if (!s.length) return null
   const m = s.length >> 1
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
@@ -76,47 +76,56 @@ export const STATUS_TEXT = { env: 'Not tested (setup error)', ok: 'Correct', slo
 function choose(n, k) { if (k < 0 || k > n) return 0; let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r }
 export function passAtK(n, c, k) { if (n - c < k) return 1; return 1 - choose(n - c, k) / choose(n, k) }
 
-// Version used for a style: plain and hint use round 0; feedback uses the given round
-// (round 0 of feedback is the plain sample it continues).
-export function versions(rows, style, round = 3) {
-  if (style !== 'feedback') return rows.filter(r => r.style === style && r.round === 0)
-  const out = []
-  const plain = rows.filter(r => r.style === 'plain' && r.round === 0)
-  for (const p of plain) {
-    let cur = p
-    for (let k = 1; k <= round; k++) {
-      const nx = rows.find(r => r.style === 'feedback' && r.kernel === p.kernel && r.backend === p.backend && r.sample === p.sample && r.round === k)
-      if (nx) cur = nx
+export const taskKey = r => JSON.stringify([r.run, r.model, r.gpu, r.size, r.kernel, r.backend])
+export const sampleKey = r => JSON.stringify([taskKey(r), r.sample])
+
+// The sample number repeats across runs, devices and problem sizes.
+export function feedbackChains(rows, round = Infinity) {
+  const chains = new Map()
+  for (const r of rows) {
+    if ((r.style === 'plain' && r.round === 0) ||
+        (r.style === 'feedback' && r.round > 0 && r.round <= round)) {
+      const key = sampleKey(r)
+      if (!chains.has(key)) chains.set(key, [])
+      chains.get(key).push(r)
     }
-    out.push(cur)
   }
-  return out
+  return [...chains.values()].map(chain => chain.sort((a, b) => a.round - b.round))
 }
-// Best result so far over feedback rounds 0..round for each sample.
+
+// A missing feedback attempt must not be counted as a newly generated version.
+export function versions(rows, style, round = Infinity) {
+  if (style !== 'feedback') return rows.filter(r => r.style === style && r.round === 0)
+  return feedbackChains(rows, round).map(chain => chain.at(-1)).filter(r => r.style === 'feedback')
+}
+
 export function bestSoFar(rows, round) {
-  const plain = rows.filter(r => r.style === 'plain' && r.round === 0)
-  return plain.map(p => {
-    const chain = [p, ...rows.filter(r => r.style === 'feedback' && r.kernel === p.kernel && r.backend === p.backend && r.sample === p.sample && r.round >= 1 && r.round <= round)]
+  return feedbackChains(rows, round).map(chain => {
     const ok = chain.filter(r => r.correct)
-    if (!ok.length) return chain[chain.length - 1]
-    return ok.reduce((a, b) => ((b.speed_ratio || 0) > (a.speed_ratio || 0) ? b : a))
+    return ok.length ? ok.reduce((a, b) => (b.speed_ratio || 0) > (a.speed_ratio || 0) ? b : a) : chain.at(-1)
   })
 }
 export function passAt1(vs) {
   const groups = {}
-  for (const r of vs) (groups[`${r.kernel}|${r.backend}`] ||= []).push(r)
+  for (const r of vs) (groups[taskKey(r)] ||= []).push(r)
   const vals = Object.values(groups).map(g => passAtK(g.length, g.filter(r => r.correct).length, 1))
   return vals.length ? 100 * vals.reduce((a, b) => a + b, 0) / vals.length : null
 }
 
-// Attach expert time and speed ratio to rows that lack them.
+// Match analysis.analyze.load, including the median of repeated trials.
 export function attachExpert(rows, expert) {
-  const ex = {}
-  for (const e of expert) if (e.correct && (e.variant || e.backend) === e.backend) ex[`${e.kernel}|${e.backend}|${e.size}`] = +e.median_ms
+  const key = r => JSON.stringify([r.gpu || null, r.kernel, r.backend, r.size])
+  const trials = new Map()
+  for (const e of expert) {
+    if (!e.correct || (e.variant || e.backend) !== e.backend || !(e.median_ms > 0)) continue
+    if (!trials.has(key(e))) trials.set(key(e), [])
+    trials.get(key(e)).push(+e.median_ms)
+  }
+  const times = new Map([...trials].map(([id, values]) => [id, median(values)]))
   return rows.map(r => {
-    const em = r.expert_ms ?? ex[`${r.kernel}|${r.backend}|${r.size}`]
-    const sr = r.speed_ratio ?? (r.correct && r.median_ms && em ? em / r.median_ms : null)
-    return { ...r, expert_ms: em ?? null, speed_ratio: sr }
+    const em = times.get(key(r)) ?? r.expert_ms ?? null
+    const sr = r.correct && r.median_ms > 0 ? (em > 0 ? em / r.median_ms : r.speed_ratio ?? null) : null
+    return { ...r, expert_ms: em, speed_ratio: sr }
   })
 }
 
