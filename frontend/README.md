@@ -92,6 +92,21 @@ attempt, code, logs and available feedback. Export the filtered queue as CSV
 to keep your manual labels. **Pipeline check** counts a recovery only when a
 failed first attempt passes after a retry.
 
+## Read source in the Code tab
+
+For the detailed walkthrough of the preview, implementation selector, source
+files and limitations, see the [Code tab guide](CODE_TAB_README.md).
+
+## Understand the Simulator tab
+
+For the two simulator modes, controls, six kernel methods and the scheduling
+model behind the visualizations, see the [Simulator tab guide](SIMULATOR_TAB_README.md).
+
+## Understand the Roofline tab
+
+For chart axes, theoretical limits, measured points and interpretation, see the
+[Roofline tab guide](ROOFLINE_TAB_README.md).
+
 ## A short classroom demonstration
 
 In **Algorithm**, use **Play** or **Next step**. Drag the timeline to revisit an operation. Hover

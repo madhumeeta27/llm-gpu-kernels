@@ -29,9 +29,14 @@ function Outcomes({ rows, go }) {
 }
 
 export default function Overview({ data, go, inspect }) {
-  const R = data.rows
+  const rawRows = data.rows
+  const isBundledPilot = data.baked && data.config?.name === 'quick-qwen7b'
+  const R = isBundledPilot
+    ? rawRows.filter(r => r.backend !== 'numba' && r.kernel !== 'dot')
+    : rawRows
   const [style, setStyle] = useState(R[0]?.style || 'plain')
   if (!R.length) return <Empty>Load results.jsonl to view AI performance.</Empty>
+  const comparedKernels = KERNELS.filter(k => R.some(r => r.kernel === k.id))
   const nR = Math.max(0, ...R.map(r => r.round))
   const rounds = Array.from({ length: nR + 1 }, (_, i) => i)
   const styles = STYLES.filter(s => R.some(r => r.style === s.id))
@@ -44,7 +49,7 @@ export default function Overview({ data, go, inspect }) {
   const latest = versions(R, 'feedback')
   const near = timed.filter(r => r.speed_ratio >= .8)
   return <>
-    <PageTitle title="AI benchmark results" summary={`${R[0].model || R[0].run} · ${R[0].gpu} · ${R[0].size} · ${R.length} evaluations`}>
+    <PageTitle title="AI benchmark results" summary={`${R[0].model || R[0].run} · ${R[0].gpu} · ${R[0].size} · ${R.length}${isBundledPilot ? ' CUDA evaluations · Dot and Numba excluded' : ' evaluations'}`}>
       <Seg label="Prompt style" items={styles.map(s => [s.id, s.id === 'feedback' ? 'Best so far' : s.name])} value={style} onChange={setStyle} />
     </PageTitle>
     <Stats items={[
@@ -58,7 +63,7 @@ export default function Overview({ data, go, inspect }) {
         <PanelTitle icon={Table2}>Speed relative to expert</PanelTitle>
         <div className="heat" style={{ gridTemplateColumns: `1.25fr repeat(${bes.length},1fr)` }}>
           <div />{bes.map(b => <b key={b.id}>{b.name}</b>)}
-          {KERNELS.map(k => <Fragment key={k.id}>
+          {comparedKernels.map(k => <Fragment key={k.id}>
             <span>{k.name}</span>
             {bes.map(b => {
               const group = pick.filter(r => r.kernel === k.id && r.backend === b.id)
@@ -78,13 +83,13 @@ export default function Overview({ data, go, inspect }) {
       </section>
       <Outcomes rows={pick} go={go} />
     </div>
-    {data.baked && data.config?.name === 'quick-qwen7b' && R.length === 24 && R.filter(r => status(r) === 'env').length === 8 && <section className="card mt">
+    {isBundledPilot && rawRows.length === 24 && rawRows.filter(r => status(r) === 'env').length === 8 && <section className="card mt">
       <PanelTitle icon={ChartPie}>What happened on the T4?</PanelTitle>
-      <p>Five of six plain CUDA kernels passed. The dot product requested too much shared memory. Only one of six new CUDA attempts passed after feedback. Eight Numba attempts hit a package conflict and four failed to compile.</p>
+      <p>Dot and Numba are excluded from the comparison. The Dot CUDA attempt failed at launch after requesting too much shared memory; eight Numba attempts hit a package conflict and four failed to compile. Only one of six new CUDA attempts passed after feedback. The original attempts remain available for review.</p>
       <p>The generated matrix multiply launched 1,024 copies of the same grid along z. Each copy wrote the same output. It passed the numerical check but took about 4.7 seconds against 1.14 ms for the expert. This pilot used one sample per task and no profiler counters.</p>
-      <button className="text-btn" onClick={() => inspect(R.find(r => r.kernel === 'gemm' && r.backend === 'cuda' && r.style === 'plain'))}>Inspect matrix multiply <ArrowUpRight size={16} /></button>
+      <button className="text-btn" onClick={() => inspect(rawRows.find(r => r.kernel === 'gemm' && r.backend === 'cuda' && r.style === 'plain'))}>Inspect matrix multiply <ArrowUpRight size={16} /></button>
     </section>}
-    <Replay data={data} />
+    <Replay rows={R} />
     <section className="card mt"><PanelTitle icon={CheckCheck}>Correctness by backend</PanelTitle>
       <div className="grid g2">{bes.map(b => <div key={b.id}>
         <b>{b.name}</b>
@@ -114,9 +119,9 @@ export default function Overview({ data, go, inspect }) {
 
 /* Replays one task through the pipeline, stage by stage. */
 const STAGES = [['Prompt', 'serial C + signature + rules'], ['LLM reply', 'code extracted from the reply'], ['Build', 'nvcc · nvc -acc · Numba JIT'], ['Check', 'vs serial reference, rtol/atol'], ['Time', '2 warm-up, 10 timed, median'], ['Profile & feedback', 'Nsight Compute → next round']]
-function Replay({ data }) {
-  const chains = useMemo(() => feedbackChains(data.rows)
-    .filter(c => c.length > 1 && !c[0].correct && c.some(r => r.correct)), [data])
+function Replay({ rows }) {
+  const chains = useMemo(() => feedbackChains(rows)
+    .filter(c => c.length > 1 && !c[0].correct && c.some(r => r.correct)), [rows])
   const [ci, setCi] = useState(0)
   const [step, setStep] = useState(-1)
   const [playing, setPlaying] = useState(false)

@@ -5,13 +5,13 @@ import { KernelPicker, PageTitle, PanelTitle, Seg } from './ui.jsx'
 import { Roofline } from './charts.jsx'
 import csvText from './data/t4_expert.csv?raw'
 
-const archive = parseCSV(csvText)
+const archive = parseCSV(csvText).filter(r => r.variant !== 'numba' && r.variant !== 'cuda_cublas')
 const first = archive.filter(r => r.run === 'run1' && r.correct)
 const T4 = { bw_gbs: 320, fp32_tflops: 8.1 }
 const measures = [['pct_roof', 'Roofline %'], ['median_ms', 'Time'], ['gflops', 'GFLOP/s'], ['gbps', 'GB/s']]
-const colors = { cuda: '#9c89ff', acc: '#43d8b0', numba: '#ffb362', cuda_cublas: '#64baff' }
+const colors = { cuda: '#9c89ff', acc: '#43d8b0' }
 const print = (r, field) => field === 'median_ms' ? fmt(r.median_ms, 3) + ' ms' : fmt(+r[field], 1) + (field === 'pct_roof' ? '%' : '')
-const variants = k => ['cuda', 'acc', 'numba', ...(k === 'gemm' ? ['cuda_cublas'] : [])]
+const variants = () => ['cuda', 'acc']
 
 export default function Benchmarks({ data, id, setId, go }) {
   const [size, setSize] = useState('large')
@@ -31,11 +31,11 @@ export default function Benchmarks({ data, id, setId, go }) {
     <div className="analysis-split">
       <section className="night-panel backend-panel">
         <PanelTitle icon={ChartColumn} action={<Seg label="Measurement" items={measures} value={metric} onChange={setMetric} />}>{KNAME[id]}</PanelTitle>
-        <div className="measure-bars">{variants(id).map(v => {
+        <div className="measure-bars">{variants().filter(v => current.some(row => row.variant === v)).map(v => {
           const r = current.find(row => row.variant === v)
           return <div className="measure-bar" key={v}>
-            <b>{BNAME[v]}</b><div>{r && <i style={{ background: colors[v], width: `${100 * r[metric] / max}%` }} />}</div>
-            <span>{r ? print(r, metric) : 'Unavailable'}</span>
+            <b>{BNAME[v]}</b><div><i style={{ background: colors[v], width: `${100 * r[metric] / max}%` }} /></div>
+            <span>{print(r, metric)}</span>
           </div>
         })}</div>
         <p>{metric === 'pct_roof' ? 'Share of the theoretical performance ceiling. Higher is better.' : metric === 'median_ms' ? 'Median kernel time in milliseconds. Lower is better.' : 'Throughput from the kernel cost model. Higher is better.'}</p>
@@ -51,25 +51,26 @@ export default function Benchmarks({ data, id, setId, go }) {
     </div>
     <section className="card mt">
       <PanelTitle icon={Cpu} action={<span className="subtle">{size} · Run 1</span>}>All kernels</PanelTitle>
-      <div className="scroll"><table><thead><tr><th>Kernel</th>{variants('gemm').map(v => <th key={v} className="n">{BNAME[v]}</th>)}<th className="n">Fastest</th></tr></thead>
+      <div className="scroll"><table><thead><tr><th>Kernel</th>{variants().map(v => <th key={v} className="n">{BNAME[v]}</th>)}<th className="n">Fastest</th></tr></thead>
         <tbody>{KERNELS.map(k => {
           const rows = records.filter(r => r.kernel === k.id)
           const best = rows.reduce((a, b) => a.median_ms < b.median_ms ? a : b)
           return <tr key={k.id} className={k.id === id ? 'sel' : ''}>
-            <td><button className="table-link" onClick={() => { setId(k.id); window.scrollTo(0,0) }}>{k.name}</button></td>
-            {variants('gemm').map(v => {
+            <td><button className="table-link" onClick={() => { setId(k.id); window.scrollTo(0,0) }}>{k.name}</button>
+            </td>
+            {variants().map(v => {
               const row = rows.find(r => r.variant === v)
               return <td key={v} className="n">{row ? print(row, metric) : '–'}</td>
             })}
             <td className="n"><span className="chip good">{BNAME[best.variant]}</span></td>
           </tr>
         })}</tbody></table></div>
-      <p className="subtle mt">The fastest column compares median times. Four Numba runs failed to launch. cuBLAS applies only to matrix multiplication.</p>
+      <p className="subtle mt">The fastest column compares median times.</p>
     </section>
     <section className="card mt">
       <PanelTitle icon={Gauge}>T4 roofline</PanelTitle>
       <Roofline gpu={T4} kernels={KERNELS.map(k => ({ ...k, ai: aiOf(data, k.id, size) }))} expertPts={expertPts} llmPts={[]} active={id} />
-      <div className="legend">{variants('gemm').map(v => <span key={v}><i style={{ background: v === 'cuda_cublas' ? '#2681cb' : `var(--c-${v})`, borderRadius: 2 }} />{BNAME[v]}</span>)}</div>
+      <div className="legend">{variants().map(v => <span key={v}><i style={{ background: `var(--c-${v})`, borderRadius: 2 }} />{BNAME[v]}</span>)}</div>
     </section>
     <section className="card mt">
       <PanelTitle icon={History} action={<span className="subtle">Large size · Same session</span>}>Run-to-run variation</PanelTitle>

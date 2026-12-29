@@ -16,7 +16,10 @@ export default function RoofView({ data, id, setId, go }) {
     .map(r => ({ kernel: r.kernel, ai: aiOf(data, r.kernel, r.size), gflops: +r.gflops,
       backend: r.variant === 'cuda_cublas' || r.variant === 'cublas' ? 'cuda_cublas' : r.backend,
       label: `${KNAME[r.kernel]} · ${expert ? 'Expert' : 'AI sample ' + r.sample} ${BNAME[r.variant || r.backend]} · ${fmt(r.gflops, 2)} GFLOP/s` }))
-  const expertPts = points(data.expert, true), llmPts = points(vs, false)
+  const showCublas = id === 'gemm'
+  const onlySelectedGemmCublas = pts => pts.filter(p => showCublas || p.backend !== 'cuda_cublas')
+  const expertPts = onlySelectedGemmCublas(points(data.expert, true))
+  const llmPts = onlySelectedGemmCublas(points(vs, false))
   const ridge = gpu.fp32_tflops * 1e3 / gpu.bw_gbs
   const selected = kernels.find(k => k.id === id)
   const bound = selected.ai < ridge
