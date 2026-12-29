@@ -15,8 +15,6 @@ import Failures from './Failures.jsx'
 import Presentation from './presentation/Presentation.jsx'
 import Header, { currentPage } from './Header.jsx'
 import Simulator from './lab/Simulator.jsx'
-import LiveGPU from './LiveGPU.jsx'
-import Demo from './Demo.jsx'
 import './dashboard.css'
 
 // The real Kaggle run that ships with the dashboard (frontend/scripts/bake_run.py).
@@ -52,22 +50,21 @@ export default function App() {
 
   const inspect = row => { setOpened(row); go('explorer', row.kernel) }
   const shared = { data, go, id: kernel, setId: setKernel }
+  const showRunControls = !['real', 'kernels', 'pipeline'].includes(tab)
   if (tab === 'presentation') return <Presentation go={go} back={returnPage} index={slide} select={selectSlide} />
   return <>
     <Header tab={tab} go={go} />
     <main>
-      {scopes.size > 1 && !['live', 'demo', 'real', 'kernels', 'pipeline'].includes(tab) && <label className="f scope-picker">Run and problem size
+      {scopes.size > 1 && showRunControls && <label className="f scope-picker">Run and problem size
         <select value={active} onChange={e => setSelection(e.target.value)}>
           {[...scopes].map(([key, name]) => <option key={key} value={key}>{name}</option>)}
         </select>
       </label>}
-      {!data.baked && !['live','demo','real','kernels','pipeline'].includes(tab) && <div className="banner">
+      {!data.baked && showRunControls && <div className="banner">
         <b>Local files</b>{data.rows.length} model evaluations · {data.expert.length} expert timings
         <span className="spacer" /><button className="text-btn" onClick={() => setUser(RUN)}>Restore bundled T4 pilot</button>
       </div>}
       {tab === 'simulator' && <Simulator {...shared} />}
-      {tab === 'live' && <LiveGPU {...shared} />}
-      {tab === 'demo' && <Demo {...shared} />}
       {tab === 'real' && <Benchmarks {...shared} />}
       {tab === 'overview' && <Overview key={active} data={data} go={go} inspect={inspect} />}
       {tab === 'explorer' && <Explorer key={active} data={data} go={go} opened={opened} />}

@@ -5,7 +5,7 @@ export function Control({ title, icon: Icon, ...props }) {
   return <button type="button" className="tool" title={title} aria-label={title} {...props}><Icon size={18} /></button>
 }
 
-export function Playback({ step, total, seek, speed, setSpeed, playing, toggle, modelLabel }) {
+export function Playback({ step, total, seek, speed, setSpeed, playing, toggle }) {
   const last = step === total - 1
   return <div className="playback">
     <div className="transport">
@@ -13,7 +13,7 @@ export function Playback({ step, total, seek, speed, setSpeed, playing, toggle, 
       <Control title="Previous step" icon={StepBack} disabled={!step} onClick={() => seek(step - 1)} />
       <button className="play" type="button" onClick={toggle}>
         {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
-        {playing ? 'Pause' : last ? 'Replay' : 'Play'}{modelLabel && ' model'}
+        {playing ? 'Pause' : last ? 'Replay' : 'Play'}
       </button>
       <Control title="Next step" icon={StepForward} disabled={last} onClick={() => seek(step + 1)} />
     </div>
@@ -27,7 +27,7 @@ export function Playback({ step, total, seek, speed, setSpeed, playing, toggle, 
 }
 
 
-export function usePlayback(steps, delay, guide, demoRun) {
+export function usePlayback(steps, delay, guide) {
   const [step, setStep] = useState(0)
   const [speed, setSpeed] = useState(1)
   const [playing, setPlaying] = useState(false)
@@ -35,19 +35,12 @@ export function usePlayback(steps, delay, guide, demoRun) {
   const last = step === steps - 1
   const seek = value => { setPlaying(false); setStep(value) }
   const toggle = () => { if (last) setStep(0); setPlaying(!playing) }
-  // A benchmark starts and stops the illustration. Its steps are deliberately
-  // slower than hardware and remain independently pausable and scrubbable.
-  useEffect(() => {
-    if (demoRun === undefined) return
-    if (demoRun) setStep(0)
-    setPlaying(Boolean(demoRun))
-  }, [demoRun])
   useEffect(() => {
     if (!playing || guide) return
-    if (last && !demoRun) { setPlaying(false); return }
-    const next = setTimeout(() => setStep(last ? 0 : step + 1), delay / speed)
+    if (last) { setPlaying(false); return }
+    const next = setTimeout(() => setStep(step + 1), delay / speed)
     return () => clearTimeout(next)
-  }, [playing, step, last, delay, speed, guide, demoRun])
+  }, [playing, step, last, delay, speed, guide])
   useEffect(() => {
     if (!focus) return
     const exit = e => { if (e.key === 'Escape') setFocus(false) }

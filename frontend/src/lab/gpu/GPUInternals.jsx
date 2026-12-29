@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CircuitBoard, CodeXml, Cpu, Grid3X3, Layers, Maximize, Minimize, ScanLine, Workflow } from 'lucide-react'
 import { LANES, SMS, WARPS, inspectLane } from './kernels.js'
 import { scheduleKernel, snapshot, states, highlights, findHighlight } from './schedule.js'
@@ -117,7 +117,7 @@ function Timeline({frame, trace, step, warp, jump, seek, setWarp, setFollow}) {
   </div>
 }
 
-export default function GPUInternals({id, go, guide, children, demo}) {
+export default function GPUInternals({id, go, guide, children}) {
   const [edge,setEdge]=useState(false)
   const [level,setLevel]=useState('gpu')
   const [sm,setSM]=useState(0)
@@ -126,18 +126,8 @@ export default function GPUInternals({id, go, guide, children, demo}) {
   const [follow,setFollow]=useState(true)
   const trace=useMemo(()=>scheduleKernel(id,edge),[id,edge])
   const {plan}=trace
-  const controls=usePlayback(trace.total+1,demo ? 320 : 860,guide,demo?.run)
+  const controls=usePlayback(trace.total+1,860,guide)
   const {step,focus,setFocus,seek,playing}=controls
-  const auto=demo?.auto
-  useEffect(()=>{
-    if (demo?.run && auto) setLevel('gpu')
-  },[demo?.run,auto])
-  useEffect(()=>{
-    if(!auto || !playing || level==='thread') return
-    const next=levels.findIndex(([key])=>key===level)+1
-    const handle=setTimeout(()=>setLevel(levels[next][0]),2250)
-    return ()=>clearTimeout(handle)
-  },[playing,auto,level])
   const frame=snapshot(trace,step,sm,pinned)
   // Follow one scheduler across ready warps by default. A manual selection
   // pins the warp so stalls, barriers and the end of its lifetime are visible.
@@ -153,8 +143,7 @@ export default function GPUInternals({id, go, guide, children, demo}) {
       seek(step<b.start || step>=b.end ? b.start : step)
       return
     }
-    if(!demo) seek(step)
-    if(demo) demo.setAuto(false)
+    seek(step)
     setSM(frame.sm)
     if(type==='sm') {setSM(i);setLevel('block')}
     if(type==='warp' || type==='chooseWarp') {
@@ -167,7 +156,6 @@ export default function GPUInternals({id, go, guide, children, demo}) {
     }
   }
   const pickLevel=v=>{
-    if(demo) demo.setAuto(false)
     setLevel(v);setSM(frame.sm)
     if(v==='thread') {setWarp(warp);setFollow(false)}
   }
@@ -182,9 +170,8 @@ export default function GPUInternals({id, go, guide, children, demo}) {
     setLevel('warp');setFollow(false);seek(hit.step)
   }
   const scope = { ...frame, kernel:id, plan, level, lane, warp, playing:playing && !guide }
-  const inspector=<Inspector {...{frame,trace,step,warp,lane,jump,playing,follow,setFollow}} />
-  const timeline=<Timeline {...{frame,trace,step,warp,jump,seek,setWarp,setFollow}} />
-  const stage=(
+  return <div className="gpu-lab">
+    <div className={`lab-workspace${focus?' expanded':''}`}>
       <section className="stage gpu-stage" aria-label="CUDA hardware visualization">
         <div className="stage-head">
           <div className="drill" role="group" aria-label="GPU hierarchy">
@@ -194,31 +181,14 @@ export default function GPUInternals({id, go, guide, children, demo}) {
             </span>)}
           </div>
           <div className="stage-tools">
-            {demo ? <button className="demo-camera" aria-pressed={auto} onClick={()=>demo.setAuto(!auto)}>Auto tour</button> :
-              <button className="show-example" onClick={showExample} title="Jump to a kernel-specific example">{highlights[id].label}<ArrowUpRight size={15}/></button>}
-            {!demo && <Control title={focus?'Exit focus mode':'Focus mode'} icon={focus?Minimize:Maximize} onClick={()=>setFocus(!focus)} />}
+            <button className="show-example" onClick={showExample} title="Jump to a kernel-specific example">{highlights[id].label}<ArrowUpRight size={15}/></button>
+            <Control title={focus?'Exit focus mode':'Focus mode'} icon={focus?Minimize:Maximize} onClick={()=>setFocus(!focus)} />
           </div>
         </div>
         <DieView key={level} data={scope} jump={jump} />
-        {demo && <div className="demo-caption">
-          <span>Simulated</span>
-          <b>{blockName(selectedBlock)} · W{warp} · Lane {lane}</b>
-          <span>{frame.row.state==='done' ? 'Warp complete' : frame.row.op.name}</span>
-          <span className="demo-issuing">{frame.issuing} issuing warps · {frame.participating} lanes</span>
-        </div>}
-        <Playback {...controls} modelLabel={!!demo} />
+        <Playback {...controls} />
       </section>
-  )
-  if(demo) return <div className="gpu-lab demo-model">
-    <div className="demo-stage lab">{stage}</div>
-    {demo.sidebar}
-    <div className="demo-inspect lab">{inspector}</div>
-    <div className="demo-track lab">{timeline}</div>
-  </div>
-  return <div className="gpu-lab">
-    <div className={`lab-workspace${focus?' expanded':''}`}>
-      {stage}
-      {inspector}
+      <Inspector {...{frame,trace,step,warp,lane,jump,playing,follow,setFollow}} />
     </div>
     <section className="lab-card launch">
       <div><h3>{experiments[id].name} <span>·</span> {plan.label}</h3><code>{selectedBlock.final?'dot_final':plan.func} · grid {selectedBlock.final?'1 × 1':plan.grid.join(' × ')} · block {plan.shape}</code></div>
@@ -231,7 +201,7 @@ export default function GPUInternals({id, go, guide, children, demo}) {
         <button aria-pressed={edge} onClick={()=>changeInput(true)}>Edge case</button>
       </div>
     </section>
-    {timeline}
+    <Timeline {...{frame,trace,step,warp,jump,seek,setWarp,setFollow}} />
     <div className="lab-lower">
       <section className="lab-card">
         <div className="lab-heading"><h3><Cpu />How to read this model</h3>

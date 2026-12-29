@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, Box, Boxes, ChartColumn, ChevronDown, CodeXml, Cpu, FlaskConical, ListChecks, Network, TrendingUp, Presentation, Upload } from 'lucide-react'
+import { Boxes, ChartColumn, ChevronDown, CodeXml, Cpu, FlaskConical, ListChecks, Network, TrendingUp, Presentation, Upload } from 'lucide-react'
 
 const links = {
   simulator: ['Simulator', Boxes],
-  live: ['Live GPU', Activity],
-  demo: ['3D Demo', Box],
   real: ['T4 results', Cpu],
   overview: ['AI results', ChartColumn],
   roofline: ['Roofline', TrendingUp],
@@ -53,7 +51,7 @@ export default function Header({ tab, go }) {
         <span>PAGP <b>Lab</b></span>
       </a>
       <nav aria-label="Dashboard">
-        {['simulator', 'live', 'demo', 'real', 'overview', 'roofline', 'kernels'].map(item)}
+        {['simulator', 'real', 'overview', 'roofline', 'kernels'].map(item)}
         <div className="more" ref={more} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
           <button aria-expanded={open} className={extras.includes(tab) ? 'selected' : ''} onClick={() => setOpen(!open)}>
             {extras.includes(tab) ? links[tab][0] : 'More'} <ChevronDown size={14} />

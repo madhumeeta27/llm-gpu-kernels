@@ -16,29 +16,7 @@ npm run dev
 
 The browser opens at http://localhost:5173. Stop it with Ctrl+C.
 
-## Live GPU
-
-Use the [local service instructions](../README.md#live-gpu-dashboard-on-windows) to run the entire app with one terminal. For frontend development you can also keep Vite running. Its **Live GPU** tab uses the same service on port 8765. The standalone HTML files work offline for simulations and recorded results. Use the local service for hardware access.
-
-Choose one of the six kernels and select **Test**, **Small** or **Medium**. The display shows the actual dimensions from the Python kernel specification. The first run prepares the serial C reference and compiles the CUDA program. The cache lives in `build/live-data` and `build/live-cuda`.
-
-| Mode | What runs |
-|---|---|
-| Selected kernel | Two warm-ups followed by ten timed calls. |
-| Repeat selected kernel | Batches for about ten seconds after setup. Each batch has two warm-ups. The batch size adapts after the first ten calls. |
-| All six kernels | One ten-call batch per kernel at the selected size. |
-
-The service runs one job at a time. **Stop benchmark** takes effect after the current step. Leaving the tab does not cancel a run. The activity chart shows utilization and video memory as percentages over the last 30 seconds, with current memory in MiB. A dash means the driver did not return that measurement.
-
-The table holds the last 50 validated batches since the service started. CUDA events exclude compilation and host transfers. The GFLOP/s and GB/s columns divide the kernel's estimated operation and byte counts by the median time. **Export CSV** saves this history with UTC timestamps. The simulated scheduler, archived T4 data and AI evaluation results remain independent.
-
-## 3D Demo
-
-Open [3D Demo](http://127.0.0.1:8765/#demo) with the local service running. Choose a kernel and a hardware input size. **Run demo** runs repeated CUDA batches for about ten seconds after setup. **All six** starts with the selected kernel and runs the remaining five in turn. Keep the tab open for the sequence. **Stop demo** cancels the remaining kernels and stops the current run after its current step. Leaving this tab drops the sequence, and any active hardware run can finish in **Live GPU**.
-
-- **Auto tour** shows the GPU, one block, a warp and an individual thread. Selecting a level or drilling into the canvas gives you manual control. Drag to rotate. Use the expand button for projector view and Esc to exit.
-- **Pause model**, the step controls and the scrubber control the illustration. The hardware continues until it finishes or you stop the demo. The animation follows the kernel and measurement phase. Its four simulated SMs, smaller sample inputs and warp issue order illustrate the algorithm. They do not capture the GPU's actual instruction trace.
-- Compare utilization and video memory with the latest validated batch. The optional inspector and warp schedule below the canvas let you examine the simulated data flow. **Export comparison** saves the latest verified batch from each demonstrated kernel at the selected size. Export before leaving the tab.
+You can also [serve the simulator through Python](../QUICKSTART.md#optional-python-backend).
 
 ## Explore GPU internals
 

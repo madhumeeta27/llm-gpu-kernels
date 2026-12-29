@@ -214,7 +214,7 @@ if __name__ == "__main__":
     # Keep live benchmarks independent of CLI builds, input files and archived runs.
     core.BUILD_DIR = ROOT / "build" / "live-cuda"
     core.DATA_DIR = ROOT / "build" / "live-data"
-    print("Live GPU dashboard   http://127.0.0.1:8765/#live", flush=True)
+    print("PAGP Lab   http://127.0.0.1:8765/#simulator", flush=True)
     try:
         uvicorn.run(create_app(), host="127.0.0.1", port=8765, access_log=False)
     except KeyboardInterrupt:

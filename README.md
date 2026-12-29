@@ -1,6 +1,6 @@
 # How fast is AI-written GPU code?
 
-**[Quick start for Windows](QUICKSTART.md)** — Run the frontend, Python backend and live 3D demo.
+**[Quick start for Windows](QUICKSTART.md)** — Run the simulator, dashboard and optional Python service.
 
 **Project reports for 2026–2027** · [Team PDF](output/pdf/PAGP-Report.pdf) · [Paneesh Y Gowda PDF](output/pdf/PAGP-CS372IA-Paneesh-Y-Gowda.pdf) · [LaTeX sources](output/pdf/PAGP-Report/) · [Overleaf ZIP](output/pdf/PAGP-Report.zip)
 
@@ -52,26 +52,9 @@ Every version, whether expert or LLM-written, implements one function with a fix
 
 All prompts are saved next to the replies (`runs/<name>/gen/.../*.prompt.json`) for the paper's appendix.
 
-## Live GPU dashboard on Windows
+## Optional Python service on Windows
 
-Open PowerShell in the repository root. On a new machine, install Node.js, Python 3.11, an NVIDIA driver with `nvidia-smi`, the CUDA toolkit with `nvcc`, Visual Studio C++ Build Tools and GCC for the serial reference. Install the dashboard dependencies once.
-
-```powershell
-npm.cmd --prefix frontend ci
-py -3.11 -m pip install -r requirements-live.txt
-```
-
-To start both the dashboard and the Python service, run this from the repository root.
-
-```powershell
-py -3.11 -m harness.live
-```
-
-Open [Live GPU](http://127.0.0.1:8765/#live) and keep the terminal open. Select **Matrix multiply**, **Small**, **Repeat selected kernel** and **Run CUDA** for a ten-second demonstration. **Run all six** checks all six implementations at the chosen size. Stop the server with Ctrl+C. The service binds to this computer only. It runs the checked-in `kernels/*/expert/cuda.cu` files and accepts only preset workloads.
-
-For a presentation, open [3D Demo](http://127.0.0.1:8765/#demo). Choose one kernel or **All six**, then select **Run demo**. The guided view moves from the GPU to a block, a warp and a thread while the selected CUDA workload runs. The diagram uses a reduced example of the same algorithm. Its scheduling is illustrative. The adjacent measurements come from local hardware. See [demo controls and limits](frontend/README.md#3d-demo).
-
-The chart samples the whole device about once per second. Other applications can contribute to that load, and a short kernel may finish between samples. CUDA events measure the kernel calls separately. Each result must match the serial C reference within the configured tolerances. Use **Export CSV** before closing the server to keep the session results. [More about timing and controls](frontend/README.md#live-gpu).
+The browser simulator and recorded results run with Node.js alone. To serve the dashboard through Python and keep the CUDA benchmark API available locally, follow the [Windows setup](QUICKSTART.md).
 
 ## PAGP lab and dashboard
 
